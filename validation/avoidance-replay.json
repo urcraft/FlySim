@@ -1,0 +1,132 @@
+{
+  "tolerance": 1e-12,
+  "maxPoseError": 2.42861286636753e-17,
+  "maxCommandError": 0,
+  "browser": {
+    "ready": true,
+    "running": true,
+    "pending": false,
+    "generation": 13,
+    "pose": {
+      "x": 0.022192388843374752,
+      "z": 0.002064498095725411,
+      "y": 0.65,
+      "yaw": -0.28106379937983655,
+      "vx": 0.038752287847487056,
+      "vz": 0.007161713920668668,
+      "turn": -0.44383714544743924,
+      "time": 1.0999999999999999,
+      "distance": 0.022317500820150205
+    },
+    "command": {
+      "forward": 0.05240358103560794,
+      "turn": -0.48342698351145874
+    },
+    "connected": true,
+    "cut": false,
+    "seed": 23,
+    "objects": [
+      {
+        "id": "trial-source",
+        "kind": "banana",
+        "name": "Trial scent",
+        "x": 2.5,
+        "z": 0,
+        "intensity": 1,
+        "range": 4,
+        "enabled": true
+      },
+      {
+        "id": "trial-post",
+        "kind": "post",
+        "name": "Visual post",
+        "x": 1,
+        "z": -0.5,
+        "intensity": 0,
+        "range": 1.25,
+        "enabled": false
+      }
+    ],
+    "samples": 11,
+    "brain": {
+      "neurons": 139255,
+      "active": 13097,
+      "frames": 295,
+      "sequence": 119,
+      "cut": 2,
+      "meshVertices": 48995
+    },
+    "arena": {
+      "objects": 2,
+      "heatVisible": false,
+      "follow": true
+    },
+    "stimulus": {
+      "olfactory_left": 0.3123100554116223,
+      "olfactory_right": 0.19314122095582134,
+      "visual_left": 0.1701388888888889,
+      "visual_right": 0,
+      "mechanosensory_left": 0,
+      "mechanosensory_right": 0
+    },
+    "vision": {
+      "mode": "environment",
+      "avoidance": true,
+      "hold": false
+    },
+    "visualResponse": {
+      "left": 0.1302771855010661,
+      "right": 0
+    },
+    "avoidance": {
+      "enabled": true,
+      "risk": 0.7654563778037771,
+      "left": 0.1271638928925288,
+      "right": 0,
+      "direction": -1,
+      "baseCommand": {
+        "forward": 0.22342786618928512,
+        "turn": 0.22338053987821843
+      }
+    },
+    "retina": {
+      "left": 0.1701388888888889,
+      "right": 0,
+      "drive": {
+        "left": 0.1701388888888889,
+        "right": 0
+      }
+    },
+    "clearance": 0.7991708168814976,
+    "overlap": false,
+    "odor": {
+      "active": false,
+      "ready": true,
+      "busy": false,
+      "trialCount": 0,
+      "summary": null,
+      "requestId": 0
+    }
+  },
+  "offline": {
+    "pose": {
+      "x": 0.02219238884337477,
+      "z": 0.002064498095725414,
+      "y": 0.65,
+      "yaw": -0.28106379937983655,
+      "vx": 0.03875228784748708,
+      "vz": 0.0071617139206686786,
+      "turn": -0.44383714544743924,
+      "time": 1.0999999999999999,
+      "distance": 0.02231750082015023
+    },
+    "command": {
+      "forward": 0.05240358103560794,
+      "turn": -0.48342698351145874
+    },
+    "visualResponse": {
+      "left": 0.1302771855010661,
+      "right": 0
+    }
+  }
+}

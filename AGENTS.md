@@ -30,6 +30,7 @@ Keep research that has not become code in RESEARCH.md, with sources, evidence st
 
 - `src/model.js`: scent encoding, drone dynamics, scene validation.
 - `src/vision-core.js`, `src/vision-panel.js`: controlled post silhouette encoder, downstream measurement pools, clearance scoring and visual controls.
+- `src/avoidance.js`: optional engineered avoidance using downstream firing fractions only. Preserve off, blank, swapped, disconnected and ablated controls; missed approaches matter alongside overlap counts.
 - `src/brain-core.js`: shared neural engine and navigation decoder.
 - `src/brain-worker.js`, `src/session.js`: navigation scheduling, state, samples, and events.
 - `src/odor-core.js`, `src/odor-worker.js`, `src/odor-panel.js`: odor stimuli, trials, classifier, controls, and UI.
@@ -57,7 +58,7 @@ Select checks appropriate to the change:
 | --- | --- |
 | Shared neural engine, encoder, decoder, scheduling, or flight dynamics | `npm test`; relevant navigation/odor experiment; `npm run build` |
 | Scientific assets or profile preparation | `npm run verify-assets`; relevant full-graph tests and experiment; review provenance and licenses |
-| Navigation behavior | `npm run experiment`; inspect approach failures as well as successes |
+| Navigation behavior | `npm run experiment`; for visual navigation also `npm run experiment:vision` and `npm run experiment:avoidance`; inspect approach failures as well as successes |
 | Odor protocol or readout | `npm run experiment:odors`; inspect intact, disabled, and shuffled controls |
 | UI, workers, import/export, or rendering | Relevant browser suite against a running server; inspect desktop and narrow layout; production build |
 | Documentation only | Verify factual consistency, relative links, and referenced files; no application test run is required |

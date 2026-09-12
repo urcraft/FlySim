@@ -4,7 +4,7 @@ The first version isolates a simple question: can a fixed connectome-derived mod
 
 **Update:** the distinct-odor option has now been revisited as a separate, stationary discrimination experiment. It uses two measured DoOR profiles, a downstream classifier, and null controls; it does not add odor-specific preference or avoidance to drone navigation. See [ODOR_EXPERIMENT.md](ODOR_EXPERIMENT.md). The table below preserves the original alternatives and their rationale.
 
-**Visual update:** a controlled two-field post-silhouette encoder and stationary assay are implemented in [VISION_EXPERIMENT.md](VISION_EXPERIMENT.md). Visual target recognition and validated retinotopic/looming circuits remain deferred.
+**Visual update:** a controlled two-field post-silhouette encoder and stationary assay are implemented in [VISION_EXPERIMENT.md](VISION_EXPERIMENT.md). An optional downstream avoidance readout now slows and turns around posts, with retained approach failures and unnecessary responses to side posts. Visual target recognition and validated retinotopic/looming circuits remain deferred.
 
 These options are deferred, not ruled out. They should be evaluated against the current connected/disconnected and synapse-ablation baselines. Supporting literature, repository findings, and proposed protocols are preserved in [RESEARCH.md](RESEARCH.md).
 

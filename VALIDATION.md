@@ -4,7 +4,7 @@ Validated locally on Windows with Node.js 24.12.0, Three.js 0.164.1, Vite 8.2.2,
 
 **Odor extension:** four additional unit/full-graph tests bring the suite to 11 passing tests. The new 13-check odor browser suite matches the offline 148-trial benchmark exactly. See [ODOR_EXPERIMENT.md](ODOR_EXPERIMENT.md) for the new protocol, control results, and evidence. The table and approach pilot below record the original navigation validation.
 
-**Visual extension:** 15 unit/full-graph tests pass; the 126-trial visual assay is recorded in [VISION_EXPERIMENT.md](VISION_EXPERIMENT.md). Original navigation approach JSON is unchanged and all 8 currently pinned asset hashes verify. The historical table below remains the original navigation delivery.
+**Visual extension:** 17 unit/full-graph tests pass; the 126-trial visual assay is recorded in [VISION_EXPERIMENT.md](VISION_EXPERIMENT.md). Original navigation approach JSON is unchanged and all 8 currently pinned asset hashes verify. The avoidance benchmark has 0/15 overlaps and 11/15 approaches, versus 9/15 overlaps and 15/15 approaches with avoidance off. These include three empty-scene runs; detailed controls and failures are in VISION_EXPERIMENT.md. The historical table below remains the original navigation delivery.
 
 ## Automated checks
 

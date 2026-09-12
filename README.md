@@ -4,7 +4,7 @@ A browser-only scent-navigation experiment: a FlyWire-derived connectome supplie
 
 **New: odor discrimination.** Select **02 · Odor discrimination** to present measured ethyl acetate / ethyl butyrate profiles, inspect downstream activity, and run a 148-trial benchmark with intact, disabled, and shuffled synapses. The drone stays in hover hold. See [ODOR_EXPERIMENT.md](ODOR_EXPERIMENT.md) for protocol, data provenance, and results—including the strong shuffled-control performance.
 
-**Environment vision:** add dark posts and choose environment input to drive the neural visual populations from the drone’s view. A stationary inspection mode, blank/swapped controls, and a 126-trial response assay are available. This coarse two-field input does not establish biological looming detection. See [VISION_EXPERIMENT.md](VISION_EXPERIMENT.md).
+**Environment vision:** add dark posts and choose environment input to drive the neural visual populations from the drone’s view. A stationary inspection mode, blank/swapped controls, a 126-trial response assay, and optional engineered neural avoidance are available. The initial avoidance benchmark had no post overlaps but missed 4 of 15 source approaches; general obstacle navigation is not solved. This coarse two-field input does not establish biological looming detection. See [VISION_EXPERIMENT.md](VISION_EXPERIMENT.md).
 
 ## Run locally
 
@@ -28,7 +28,7 @@ The browser loads roughly 17 MB of model, anatomy, and application assets before
 ## Use the lab
 
 - The drone starts hovering at 0.65 m with one banana scent source and one unscented block. Neural simulation starts after both brain and anatomy are ready.
-- Add a banana, apple, or block. Select an object in the scene or list; drag it on the floor or edit X/Z. Orbit the view by dragging empty space, zoom with the wheel, or switch to the follow camera.
+- Add a banana, apple, block, or dark visual post. Select an object in the scene or list; drag it on the floor or edit X/Z. Orbit the view by dragging empty space, zoom with the wheel, or switch to the follow camera.
 - Each object has independently adjustable intensity (0–2), exponential decay range (0.25–4 m), and an emission toggle. Up to 50 sources are supported. The source appearance does not select a distinct odor identity.
 - Enable Scent field to view the combined, direction-independent concentration on the floor. Antennal input also depends on heading, so the heatmap is not the final neural stimulus.
 - Pause waits for any already-running neural batch to complete, then freezes simulation at the next 0.1-second boundary. Resume continues that state. Background tabs pause and require an explicit resume.
@@ -71,7 +71,7 @@ ALPN left/right firing contrast controls turning. Descending firing supplies for
 
 Drone yaw-rate and horizontal-velocity responses use exponential damping with time constants 0.25 s and 0.35 s. Altitude is held exactly at 0.65 m. Positive yaw turns from +X toward −Z; all flight distances use the horizontal X/Z plane. Banking, propeller motion, and the enlarged drone model are illustrations. This is not a rigid-body or rotor-thrust simulator.
 
-The 6 × 6 m floor is a visual reference and source-placement area, not an invisible wall. A drone may fly outside it. Objects emit scent but do not collide with the drone. Sources remain present after an approach; there is no automatic capture, braking, collection, reward, or hidden homing behavior. Multiple sources can produce competing signals and ambiguous steering. The drone can circle or overshoot.
+The 6 × 6 m floor is a visual reference and source-placement area, not an invisible wall. A drone may fly outside it. Objects emit scent but do not collide with the drone. Sources remain present after an approach; there is no automatic capture, terminal braking at a source, collection, reward, or hidden homing behavior. Optional engineered avoidance can slow and turn from downstream visual activity, without physical collision enforcement. Multiple sources can produce competing signals and ambiguous steering. The drone can circle or overshoot.
 
 ### Files and interfaces
 

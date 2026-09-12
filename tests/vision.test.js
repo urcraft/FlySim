@@ -4,6 +4,7 @@ import {initialPose,validateScene} from '../src/model.js';
 import {VISION,sampleRetina,visualPools,measureVision,postClearance} from '../src/vision-core.js';
 import {Session} from '../src/session.js';
 import {makeBrain} from './helpers.js';
+import {AvoidanceDecoder} from '../src/avoidance.js';
 const post=(x=1,z=-.4)=>({id:'post',kind:'post',name:'Post',x,z,enabled:false,intensity:0,range:1.25});
 test('retina follows drone pose and post geometry, independently of scent and observer camera',()=>{
   const p=initialPose(),l=sampleRetina(p,[post()]),r=sampleRetina(p,[post(1,.4)]);
@@ -45,4 +46,21 @@ test('swept clearance detects crossing and tangency without moving the drone',()
   const a={x:-1,z:0},b={x:1,z:0};assert.equal(postClearance(a,b,[post(0,0)]),-VISION.postRadius-VISION.bodyRadius);
   assert.ok(Math.abs(postClearance({x:-1,z:.3},{x:1,z:.3},[post(0,0)]))<1e-12);
   assert.equal(postClearance(a,b,[]),Infinity);assert.deepEqual(b,{x:1,z:0});
+});
+test('avoidance uses downstream signals to brake and turn, and off/zero response preserves the original command',()=>{
+  const command={forward:.24,turn:0},d=new AvoidanceDecoder();
+  const run=(response,enabled=true)=>{let out;for(let i=0;i<30;i++)out=d.update(command,response,enabled);return out;};
+  let out=run({left:.2,right:0});assert.ok(out.command.turn<0);assert.equal(out.command.forward,0);
+  d.reset();out=run({left:0,right:.2});assert.ok(out.command.turn>0);assert.equal(out.command.forward,0);
+  d.reset();assert.deepEqual(run({left:0,right:0}).command,command);
+  assert.deepEqual(run({left:.2,right:0},false).command,command);
+  d.reset();out=run({left:.2,right:.2});assert.ok(out.command.turn<0,'documented right turn in a symmetric encounter');
+  assert.ok(Math.abs(out.command.turn)<=.7&&out.command.forward>=0);
+  run({left:0,right:0});assert.equal(d.direction,0,'blank response releases retained turn');
+});
+test('full graph visual intervention changes avoidance and ablation eliminates it',()=>{
+  const b=makeBrain(),pools=visualPools(b),d=new AvoidanceDecoder();
+  const run=(cut)=>{b.reset();d.reset();let out;for(let i=0;i<10;i++){const a=b.advance({visual_left:.2},10,{cutSynapses:cut});out=d.update({forward:.24,turn:0},measureVision(a.fireState,pools),true);}return out;};
+  const intact=run(false),cut=run(true);assert.ok(intact.command.turn<0&&intact.command.forward<.24);
+  assert.deepEqual(cut.command,{forward:.24,turn:0});assert.equal(cut.avoidance.risk,0);
 });

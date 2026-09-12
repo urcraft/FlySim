@@ -15,7 +15,8 @@
     "experiment:odors": "node scripts/odor-benchmark.mjs",
     "test:odor-browser": "node scripts/odor-browser-check.mjs",
     "experiment:vision": "node scripts/vision-assay.mjs",
-    "test:vision-browser": "node scripts/vision-browser-check.mjs"
+    "test:vision-browser": "node scripts/vision-browser-check.mjs",
+    "experiment:avoidance": "node scripts/avoidance-experiment.mjs"
   },
   "dependencies": {
     "three": "0.164.1"

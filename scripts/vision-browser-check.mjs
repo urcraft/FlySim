@@ -1,6 +1,11 @@
 import {chromium} from '@playwright/test';
 import fs from 'node:fs';
 import assert from 'node:assert/strict';
+import {makeBrain} from '../tests/helpers.js';
+import {Session} from '../src/session.js';
+import {NeuralDecoder} from '../src/brain-core.js';
+import {AvoidanceDecoder} from '../src/avoidance.js';
+import {visualPools,measureVision} from '../src/vision-core.js';
 const browser=await chromium.launch({headless:true,...(process.env.CHROMIUM_PATH?{executablePath:process.env.CHROMIUM_PATH}:{}),args:['--enable-webgl','--use-angle=swiftshader','--enable-unsafe-swiftshader']});
 const page=await browser.newPage({viewport:{width:1440,height:1150}}),errors=[],checks=[];
 page.on('pageerror',e=>errors.push(e.message));
@@ -31,6 +36,22 @@ try{
   await page.screenshot({path:'test-results/vision-desktop.png',fullPage:true});await page.setViewportSize({width:390,height:844});check('narrow layout has no horizontal overflow',await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));await page.screenshot({path:'test-results/vision-mobile.png',fullPage:true});
   await page.locator('#odor-mode').click();check('odor mode hides visual controls and holds navigation',!(await page.locator('#vision-panel').isVisible())&&!(await state()).running);await page.locator('#flight-mode').click();check('return from odor mode preserves vision settings',(await state()).vision.mode==='environment'&&await page.locator('#vision-panel').isVisible());
   await page.locator('#vision-hold').uncheck();await page.locator('#pause').click();await wait();check('release from inspection resumes scent-driven flight',(await state()).pose.distance>0);
+  await page.locator('#vision-avoidance').check();await wait();s=await state();
+  check('avoidance reads downstream activity to reduce speed and steer away',s.avoidance.enabled&&s.avoidance.risk>0&&s.command.forward<=s.avoidance.baseCommand.forward&&s.command.turn<0);
+  const offline=new Session(s.objects,s.seed),brain=makeBrain(s.seed),pools=visualPools(brain),decoder=new NeuralDecoder(),avoidance=new AvoidanceDecoder();offline.vision=s.vision;offline.ready=offline.running=true;
+  for(let i=0;i<Math.round(s.pose.time*10);i++){const request=offline.request(),activity=brain.advance(request.stimulus,10),base=decoder.update(activity),visualResponse=measureVision(activity.fireState,pools);offline.accept({generation:0,...activity,...base,...avoidance.update(base.command,visualResponse,true),visualResponse});}
+  const maxPoseError=Math.max(...Object.keys(s.pose).map(key=>Math.abs(offline.pose[key]-s.pose[key]))),maxCommandError=Math.max(...Object.keys(s.command).map(key=>Math.abs(offline.command[key]-s.command[key])));
+  fs.writeFileSync('test-results/avoidance-replay.json',JSON.stringify({tolerance:1e-12,maxPoseError,maxCommandError,browser:s,offline:{pose:offline.pose,command:offline.command,visualResponse:offline.activity.visualResponse}},null,2));
+  assert.deepEqual(offline.activity.visualResponse,s.visualResponse);check('browser neural response matches exactly; flight replay agrees within 1e-12',maxPoseError<=1e-12&&maxCommandError<=1e-12);
+  await page.locator('#vision-mode').selectOption('blank');await wait();s=await state();check('blank visual control leaves the scent decoder command unchanged',s.avoidance.risk===0&&s.command.forward===s.avoidance.baseCommand.forward&&s.command.turn===s.avoidance.baseCommand.turn);
+  await page.locator('#vision-mode').selectOption('environment');await page.locator('#connected').uncheck();await page.locator('#reset').click();await wait();s=await state();check('disconnect zeros both scent and avoidance commands',s.pose.distance===0&&s.pose.yaw===0&&s.command.forward===0&&s.command.turn===0);
+  await page.locator('#connected').check();await page.locator('#cut').check();await wait();s=await state();check('cut synapses prevents visual avoidance and flight',s.pose.distance===0&&s.pose.yaw===0&&s.avoidance.risk===0);
+  await page.locator('#cut').uncheck();await wait();
+  const avoidedExport=page.waitForEvent('download');await page.locator('#export').click();await(await avoidedExport).saveAs('test-results/avoidance-telemetry.json');const avoidedData=JSON.parse(fs.readFileSync('test-results/avoidance-telemetry.json'));
+  check('export preserves base command and avoidance contribution',avoidedData.samples.some(sample=>sample.avoidance.enabled&&sample.avoidance.risk>0&&sample.avoidance.baseCommand));
+  const avoidedSave=page.waitForEvent('download');await page.locator('#save').click();await(await avoidedSave).saveAs('test-results/avoidance-scene.json');await page.locator('#vision-mode').selectOption('constant');await page.locator('#scene-file').setInputFiles('test-results/avoidance-scene.json');await page.waitForFunction(()=>window.flyFlight.state().vision.avoidance);check('avoidance scene settings restore and clear old decoder state',(await state()).vision.mode==='environment');
+  await page.locator('#pause').click();await page.waitForFunction(()=>!window.flyFlight.state().running);await page.setViewportSize({width:1440,height:1150});await page.screenshot({path:'test-results/avoidance-desktop.png',fullPage:true});await page.setViewportSize({width:390,height:844});check('avoidance controls fit narrow layout',await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));await page.screenshot({path:'test-results/avoidance-mobile.png',fullPage:true});
+  const beforeInvalid=await state();await page.locator('#seed').fill('-1');await page.locator('#vision-mode').selectOption('blank');s=await state();check('invalid seed cannot silently change vision without resetting',s.vision.mode===beforeInvalid.vision.mode&&s.generation===beforeInvalid.generation);await page.locator('#seed').fill(String(beforeInvalid.seed));
   check('no browser errors',errors.length===0);
   fs.writeFileSync('test-results/vision-browser.json',JSON.stringify({checks,errors,state:await state()},null,2)+'\n');console.log(`Passed ${checks.length} vision browser checks.`);
 }catch(e){await page.screenshot({path:'test-results/vision-failure.png',fullPage:true});throw e;}finally{await browser.close();}

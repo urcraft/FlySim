@@ -13,7 +13,7 @@ Evidence labels matter: **literature** describes experiments on real animals; **
 | Odor mixtures | Linear mixtures are implemented as unscored probes. Real mixture interactions, component separation, and mixture-driven behavior remain unvalidated. |
 | Spontaneous sensory activity and inhibition | Odor trials include a normalized baseline and can reduce input below it. Calibrated spontaneous firing, receptor kinetics, and odor-evoked inhibition are not implemented. Navigation still uses the original broad positive drive. |
 | Odor-specific approach/avoidance | Not implemented. The original movement readout suppresses the restricted-population responses tested below. |
-| Environment-driven vision and collision avoidance | Coarse two-field post-silhouette sensing and a stationary response assay are implemented; see [VISION_EXPERIMENT.md](VISION_EXPERIMENT.md). Validated retinotopy, looming selectivity, and biological avoidance remain unestablished. |
+| Environment-driven vision and collision avoidance | Coarse two-field post-silhouette sensing and a stationary response assay are implemented; see [VISION_EXPERIMENT.md](VISION_EXPERIMENT.md). An optional engineered avoidance readout is implemented; it avoids overlap in the first pilot but misses approaches. Validated retinotopy, looming selectivity, and biological avoidance remain unestablished. |
 | Plumes, wind, hunger, learning, physical flight | Not implemented. These need new mechanisms and independent validation, rather than renamed UI settings. |
 
 [README.md](README.md) describes the running app; [ALTERNATIVES.md](ALTERNATIVES.md) records design tradeoffs. This notebook supplies the underlying research and candidate experiments.
@@ -115,7 +115,9 @@ Keep the drone stationary and present one expanding dark object against a contro
 
 Compare approaching/expanding, receding/contracting, translating, and blank stimuli; include brightness-matched and temporally shuffled controls. Vary side, size, and expansion rate across held-out trials. Silence candidate pathways and distinguish specific looming responses from generic changes in brightness or total input. A failure to show selectivity is a useful result; do not add the desired avoidance output to conceal it.
 
-Only after the response assay should neural outputs supply braking or turning in a one-obstacle flight test. Compare disconnected and ablated controls, and score minimum clearance, collision rate, and unnecessary avoidance. Do not count physical collision clamping or scripted detours as neural avoidance.
+**Implemented first behavioral test:** the downstream pool responses now supply an explicitly engineered braking/turning readout. In nine direct-obstacle evaluation runs it avoids all overlaps but approaches only five sources; swapped inputs also avoid overlaps while failing all nine approaches. A side-clearance control triggers unnecessary steering. Weak-scent and stronger-scent development pilots are retained in research/ and detailed in [VISION_EXPERIMENT.md](VISION_EXPERIMENT.md). These failures motivate spatial/temporal sensing and new held-out layouts; tuning the current evaluation set would invalidate its held-out status.
+
+The original proposed standard remains: only after the response assay should neural outputs supply braking or turning in a one-obstacle flight test. Compare disconnected and ablated controls, and score minimum clearance, collision rate, and unnecessary avoidance. Do not count physical collision clamping or scripted detours as neural avoidance.
 
 Visual beacon navigation, optic-flow stabilization, and integration with wind/odor are separate follow-ups. Their input mappings and output semantics need separate validation. No evidence reviewed here guarantees that this graph with the current dynamics will acquire those functions merely by injecting camera pixels.
 
@@ -219,4 +221,4 @@ The full decision table is in [ALTERNATIVES.md](ALTERNATIVES.md). The research q
 
 For navigation, expand beyond the existing one-layout/one-seed pilot: use multiple seeds, starting headings, distances, source intensities, and competing-source layouts. Record time to approach, minimum distance, dwell, overshoot, and failures against disconnected controls. Keep any conventional homing baseline explicitly separate. A model that approaches a source but circles it has not solved stable target capture.
 
-The smallest next research steps are stronger odor null controls or a stationary visual-response assay. These are proposals, not approved implementation commitments. Preserve the fixed-weight baseline and report failures before adding compensating machinery.
+The stationary visual-response assay and first engineered avoidance readout are now implemented, with substantial limits recorded in VISION_EXPERIMENT.md. Next research candidates include stronger odor null controls, validated visual retinotopy, and a readout that distinguishes threatening expansion from harmless side posts. These are proposals, not approved implementation commitments. Preserve the fixed-weight baseline and report failures before adding compensating machinery.
