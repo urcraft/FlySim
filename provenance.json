@@ -1,0 +1,41 @@
+{
+  "brain_repository": "https://github.com/snedea/flybrain",
+  "brain_commit": "9191824d17871b7851645782d53d23f213ddb938",
+  "files": {
+    "public/brain/connectome.bin.gz": "fbf8d440ca1207c7573e1acdd2366f9d0beb9b533c1710f21681264f81b1cc49",
+    "public/brain/channels.json": "faf1490b965da1e69a5e8d0783882326c5a0b1e43571555cb2ab48f6757f5df7",
+    "public/brain/anatomy/positions.bin": "5adaa5c065584d05eb8775ffc92d908931a3ae339723f0eeaec07c18a70aa324",
+    "public/brain/anatomy/tissue.ply": "b0e16ef5e8ec5b450b52d79a866322ad30c0bc44651226eb291f2377f53456ab",
+    "public/brain/anatomy/tissue-source.md": "10cca1bdc24c184182d112687a20360cbd9c9c126acb5b03827b94eb21ea0fbd",
+    "licenses/navis-flybrains-GPL-3.0.txt": "3972dc9744f6499f0f9b2dbf76696f2ae7ad8af9b23dde66d6af86c9dfb36986",
+    "public/odor/profiles.json": "26bf5e953b868d67ee8357929e3326ed08f5c30b8363b691741bd1e3862f29dd",
+    "licenses/DoOR-CC-BY-SA-4.0.txt": "28a9529c7d0bb4dc51f4bf5c116a3d16ef247a052f7591466768ddf563fd1cf5"
+  },
+  "channel_counts": {
+    "mechanosensory_left": 1370,
+    "descending_left": 647,
+    "visual_left": 5892,
+    "olfactory_left": 1117,
+    "olfactory_right": 1134,
+    "mechanosensory_right": 1304,
+    "descending_right": 650,
+    "visual_right": 5458,
+    "CX_left": 1439,
+    "CX_right": 1439,
+    "LHLN_right": 261,
+    "ALPN_right": 344,
+    "LHCENT_left": 21,
+    "ALPN_left": 341,
+    "LHLN_left": 256,
+    "LHCENT_right": 21
+  },
+  "anatomy": {
+    "repository": "https://github.com/navis-org/navis-flybrains",
+    "commit": "273333c8d8bf5adeebebd274e554621462e388bd",
+    "mesh": "flybrains/meshes/FLYWIRE_whole_brain.ply",
+    "coordinates_source": "https://github.com/snedea/flybrain/blob/9191824d17871b7851645782d53d23f213ddb938/data/coordinates.csv.gz",
+    "coordinate_rule": "First supplied point for each root ID, joined in graph order; raw nanometers; no synthetic positions",
+    "neuron_positions": 139255
+  },
+  "adapted_from": "https://huggingface.co/spaces/lvwerra/microfly/tree/abbd56a178678c63b6380ad61985392e83fd4182"
+}

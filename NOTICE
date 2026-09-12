@@ -1,0 +1,29 @@
+Fly / Flight — browser neural flight lab
+
+This application adapts source code and data packaging from lvwerra/microfly,
+source revision abbd56a178678c63b6380ad61985392e83fd4182 (Apache-2.0).
+https://huggingface.co/spaces/lvwerra/microfly/tree/abbd56a178678c63b6380ad61985392e83fd4182
+
+src/brain-core.js retains the neural dynamics and decoder, with an added optional
+per-neuron olfactory stimulus interface for the odor-discrimination experiment.
+src/brain-view.js is adapted to local asset URLs without the upstream signing helper.
+The worker, sensor encoder, interface, and simulated body are replaced or adapted
+for the drone experiment. The original robot assets and walking policy are omitted.
+
+FlyBrain source/data packaging: snedea/flybrain, MIT license included separately.
+Connectome provenance: FlyWire FAFB v783, as reported by the upstream graph supplier.
+Anatomy tissue: navis-org/navis-flybrains, GPL-3.0 license included separately.
+The unchanged tissue PLY remains GPL-3.0 and is not relicensed as Apache-2.0.
+Original scientific datasets retain their own terms.
+
+Three.js: MIT, package license distributed through npm.
+See provenance.json, upstream-provenance.json, README.md, and licenses/.
+
+Odor-discrimination profiles derive from DoOR.data, revision
+db323a496577c4b4a72b5c2fcd1859e07521ffb5, by Daniel Münch,
+C. Giovanni Galizia, and contributors; CC BY-SA 4.0.
+https://github.com/ropensci/DoOR.data
+Changes: selection of two odorants and a shared complete-case input panel,
+canonical glomerulus mapping, and joining to FlyWire graph indices.
+The derived profile data remain CC BY-SA 4.0; license supplied separately.
+See ODOR_EXPERIMENT.md and public/odor/profiles.json for detailed provenance.

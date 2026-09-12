@@ -1,0 +1,42 @@
+import {chromium} from '@playwright/test';
+import fs from 'node:fs';
+import assert from 'node:assert/strict';
+const executablePath=process.env.CHROMIUM_PATH;
+const browser=await chromium.launch({headless:true,...(executablePath?{executablePath}:{}),args:['--enable-webgl','--use-angle=swiftshader','--enable-unsafe-swiftshader']});
+const page=await browser.newPage({viewport:{width:1440,height:1150},deviceScaleFactor:1});
+const errors=[],checks=[];page.on('pageerror',e=>errors.push(e.message));
+const state=()=>page.evaluate(()=>window.flyFlight.state());
+const check=(name,ok)=>{assert.ok(ok,name);checks.push(name);};
+const waitTime=async t=>page.waitForFunction(t=>window.flyFlight.state().pose.time>=t,t,{timeout:30000});
+const stop=async()=>{const s=await state();if(s.running)await page.locator('#pause').click();await page.waitForFunction(()=>!window.flyFlight.state().running);};
+fs.mkdirSync('test-results',{recursive:true});
+try{
+  await page.goto(process.env.FLY_FLIGHT_URL||'http://127.0.0.1:5173/');
+  await page.waitForFunction(()=>window.flyFlight?.state().ready,null,{timeout:60000});await waitTime(1.5);
+  let s=await state();check('full anatomical model renders',s.brain.neurons===139255&&s.brain.frames>0&&s.brain.active>0);check('neural commands produce physical displacement',s.pose.distance>.05&&s.command.forward>0);check('altitude held',s.pose.y===.65);
+  await page.locator('#heat').click();check('scent heatmap toggles',(await state()).arena.heatVisible);
+  await page.screenshot({path:'test-results/desktop.png',fullPage:true});
+  await stop();const frozen=(await state()).pose;await page.waitForTimeout(350);check('pause freezes simulation',JSON.stringify((await state()).pose)===JSON.stringify(frozen));
+  await page.locator('[data-add="apple"]').click();check('add object',(await state()).objects.length===3);
+  await page.locator('#intensity').fill('1.5');await page.locator('#range').fill('2');await page.locator('#object-x').fill('-1.5');await page.locator('#object-x').dispatchEvent('change');
+  s=await state();check('edit intensity, range and position',s.objects[2].intensity===1.5&&s.objects[2].range===2&&s.objects[2].x===-1.5);
+  await page.locator('#source-enabled').uncheck();check('mute selected source',!(await state()).objects[2].enabled);
+  const savePromise=page.waitForEvent('download');await page.locator('#save').click();const save=await savePromise;await save.saveAs('test-results/scene.json');const saved=JSON.parse(fs.readFileSync('test-results/scene.json'));
+  await page.locator('#delete-object').click();check('delete object',(await state()).objects.length===2);
+  await page.locator('#scene-file').setInputFiles('test-results/scene.json');await page.waitForFunction(()=>window.flyFlight.state().objects.length===3);check('scene round trip',JSON.stringify((await state()).objects)===JSON.stringify(saved.objects));
+  await page.locator('#camera').click();check('follow camera toggles',(await state()).arena.follow);await page.locator('#camera').click();
+  const oldCut=(await state()).brain.cut;await page.locator('#slice').fill('40');check('anatomical slicing',(await state()).brain.cut!==oldCut);await page.locator('#slice').fill('100');
+  await page.locator('#connected').uncheck();await page.locator('#reset').click();await page.locator('#pause').click();await waitTime(.5);s=await state();check('disconnected brain remains active without movement',s.brain.active>0&&s.pose.distance===0&&s.command.forward===0);
+  await page.locator('#connected').check();await page.locator('#cut').check();await waitTime(.5);s=await state();check('synaptic ablation retains sensory activity but no motion',s.brain.active>0&&s.command.forward===0&&s.command.turn===0&&s.pose.distance===0);
+  await page.locator('#cut').uncheck();await waitTime(.3);const oldGeneration=(await state()).generation;await page.locator('#reset').click();await waitTime(.3);s=await state();check('reset during active worker invalidates old generation',s.generation>oldGeneration&&s.pose.time<1);
+  await stop();
+  const exportPromise=page.waitForEvent('download');await page.locator('#export').click();await(await exportPromise).saveAs('test-results/telemetry.json');const telemetry=JSON.parse(fs.readFileSync('test-results/telemetry.json'));check('telemetry export contains signals and events',telemetry.samples.length>0&&telemetry.events.length>0&&telemetry.samples[0].stimulus);
+  await page.setViewportSize({width:390,height:844});await page.waitForTimeout(250);check('mobile layout has no horizontal overflow',await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));await page.screenshot({path:'test-results/mobile.png',fullPage:true});
+  check('no uncaught browser errors',errors.length===0);
+  // Exercise settings changed before a delayed worker initialization completes.
+  const early=await browser.newPage();await early.route('**/brain/connectome.bin.gz',async route=>{await new Promise(resolve=>setTimeout(resolve,500));await route.continue();});
+  await early.goto(process.env.FLY_FLIGHT_URL||'http://127.0.0.1:5173/');await early.locator('#cut').check();await early.waitForFunction(()=>window.flyFlight?.state().ready&&window.flyFlight.state().pose.time>=.2,null,{timeout:60000});
+  const earlyState=await early.evaluate(()=>window.flyFlight.state());check('settings changed during loading synchronize worker generation',earlyState.cut&&earlyState.generation===1&&earlyState.command.forward===0);await early.close();
+  const broken=await browser.newPage();await broken.route('**/brain/connectome.bin.gz',route=>route.fulfill({status:404,body:'missing'}));await broken.goto(process.env.FLY_FLIGHT_URL||'http://127.0.0.1:5173/');await broken.waitForSelector('#loading.error');check('asset failures are visible and prevent simulation',await broken.locator('#pause').isDisabled());await broken.close();
+  fs.writeFileSync('test-results/browser.json',JSON.stringify({checks,errors,state:await state()},null,2));console.log(`Passed ${checks.length} browser checks.`);
+}catch(error){await page.screenshot({path:'test-results/failure.png',fullPage:true});fs.writeFileSync('test-results/browser.json',JSON.stringify({checks,errors,failure:error.message,state:await state().catch(()=>null)},null,2));throw error;}finally{await browser.close();}

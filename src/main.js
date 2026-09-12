@@ -1,0 +1,84 @@
+import './style.css';
+import {createArena} from './arena.js';
+import {createBrainView} from './brain-view.js';
+import {initialObjects,validateScene,clamp} from './model.js';
+import {Session} from './session.js';
+import {createOdorPanel} from './odor-panel.js';
+
+const $=id=>document.getElementById(id),session=new Session(initialObjects());
+let selected=session.objects[0].id,brainView,workerReady=false,anatomyReady=false,failed=false;
+let pauseRequested=false,nextStep=0,previous={...session.pose},lastCommit=performance.now(),objectSerial=2;
+let odorMode=false;
+const worker=new Worker(new URL('./brain-worker.js',import.meta.url),{type:'module'});
+const arena=createArena($('arena'),{onSelect:id=>{selected=id;refreshObjects();},onMove:(id,x,z)=>{const o=session.objects.find(o=>o.id===id);if(o){o.x=x;o.z=z;session.record('move-object');refreshObjects();}}});
+const progress=new Map();
+function showProgress(p){progress.set(p.label,p);const bytes=[...progress.values()].reduce((s,v)=>s+v.loaded,0);$('load-text').textContent=`Loading neural model · ${(bytes/1e6).toFixed(1)} MB`; $('load-progress').value=Math.min(95,bytes/17e6*95);}
+function fail(error){failed=true;session.running=false;session.ready=false;$('loading').hidden=false;$('loading').classList.add('error');$('load-text').textContent=`Unable to start: ${error.message||error}. Reload to retry.`;$('run-status').textContent='MODEL ERROR';$('pause').disabled=true;$('reset').disabled=true;}
+function checkReady(){if(workerReady&&anatomyReady&&!failed){session.ready=true;$('loading').hidden=true;session.record('start');session.running=!document.hidden&&!odorMode;updateRunUI();}}
+worker.onerror=e=>fail(new Error(e.message));
+worker.onmessage=({data:m})=>{
+  if(m.type==='progress')showProgress(m);
+  else if(m.type==='ready'){if(m.neurons!==139255||m.edges!==2698236)return fail(new Error('Unexpected graph counts'));workerReady=true;worker.postMessage({type:'reset',seed:session.seed,generation:session.generation});checkReady();}
+  else if(m.type==='error')fail(new Error(m.message));
+  else if(m.type==='activity'){
+    previous={...session.pose};
+    if(session.accept(m)){lastCommit=performance.now();brainView?.update(m.fireState);arena.addTrail(session.pose);updateTelemetry();}
+    if(pauseRequested&&!session.pending){pauseRequested=false;session.running=false;updateRunUI();}
+  }
+};
+worker.postMessage({type:'init',graphUrl:new URL('brain/connectome.bin.gz',location.href).href,metaUrl:new URL('brain/channels.json',location.href).href,seed:session.seed,generation:session.generation});
+createBrainView($('brain'),{onProgress:showProgress}).then(view=>{brainView=view;anatomyReady=true;checkReady();}).catch(fail);
+
+function updateRunUI(){$('pause').textContent=session.running?'Pause':'Resume';$('pause').disabled=!session.ready||odorMode;$('reset').disabled=!session.ready||odorMode;$('connected').disabled=odorMode;$('run-status').textContent=odorMode?'HOVER HOLD':pauseRequested?'PAUSING':session.running?'RUNNING':'PAUSED';}
+function pause(){if(!session.running)return;if(session.pending){pauseRequested=true;}else{session.running=false;}session.record('pause');updateRunUI();}
+function reset(){const seed=Number($('seed').value);if(!Number.isInteger(seed)||seed<0||seed>4294967295){$('notice').textContent='Seed must be an integer between 0 and 4294967295.';return;}session.seed=seed;session.reset();pauseRequested=false;previous={...session.pose};lastCommit=performance.now();nextStep=0;arena.clearTrail();brainView?.update(new Uint8Array(139255));if(workerReady)worker.postMessage({type:'reset',seed:session.seed,generation:session.generation});updateRunUI();updateTelemetry();}
+function refreshObjects(){
+  if(!session.objects.some(o=>o.id===selected))selected=session.objects[0]?.id??null;
+  const list=$('object-list');list.replaceChildren();
+  for(const o of session.objects){const b=document.createElement('button');b.className=`object-item ${o.id===selected?'selected':''} ${!o.enabled||!o.intensity?'muted':''}`;b.dataset.id=o.id;b.append(document.createElement('i'),document.createTextNode(o.name));b.onclick=()=>{selected=o.id;refreshObjects();};list.append(b);}
+  $('object-count').textContent=`${session.objects.length} OBJECTS`;
+  const o=session.objects.find(o=>o.id===selected);$('object-editor').hidden=!o;
+  if(o){$('selected-name').textContent=o.name;$('source-enabled').checked=o.enabled;$('intensity').value=o.intensity;$('range').value=o.range;$('intensity-value').textContent=o.intensity.toFixed(2);$('range-value').textContent=`${o.range.toFixed(2)} m`;$('object-x').value=o.x.toFixed(2);$('object-z').value=o.z.toFixed(2);}
+  arena.updateObjects(session.objects,selected);updateTelemetry();
+}
+function edit(change){const o=session.objects.find(o=>o.id===selected);if(!o)return;Object.assign(o,change);session.record('edit-object');refreshObjects();}
+function updateTelemetry(){
+  const p=session.pose,a=session.activity,f=a?.filtered||{left:0,right:0,scentLeft:0,scentRight:0};
+  const mins=Math.floor(p.time/60),secs=(p.time%60).toFixed(1).padStart(4,'0');$('timer').textContent=`${String(mins).padStart(2,'0')}:${secs}`;
+  for(const side of ['left','right']){const value=session.stimulus[`olfactory_${side}`];$(`sense-${side}`).value=value;$(`sense-${side}-value`).textContent=value.toFixed(3);}
+  $('alpn-left').textContent=`${(f.scentLeft*100).toFixed(2)}%`;$('alpn-right').textContent=`${(f.scentRight*100).toFixed(2)}%`;$('descending').textContent=`${((f.left+f.right)*50).toFixed(2)}%`;
+  $('speed').textContent=Math.hypot(p.vx,p.vz).toFixed(3);$('turn').textContent=p.turn.toFixed(3);$('speed-command').textContent=`Command ${session.command.forward.toFixed(3)}`;$('turn-command').textContent=`Command ${session.command.turn.toFixed(3)}`;
+  const active=session.objects.filter(o=>o.enabled&&o.intensity>0),distances=active.map(o=>({id:o.id,name:o.name,distance:Math.hypot(o.x-p.x,o.z-p.z)}));
+  $('distance').textContent=distances.length?`${Math.min(...distances.map(d=>d.distance)).toFixed(2)} m`:'No active sources';$('distance').title=distances.map(d=>`${d.name}: ${d.distance.toFixed(2)} m`).join('\n');
+  $('active').textContent=brainView?brainView.state().active.toLocaleString():'—';
+}
+function downloadJson(name,data){const url=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'}));const a=document.createElement('a');a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);}
+function sceneData(){return {version:1,seed:Number($('seed').value),objects:structuredClone(session.objects)};}
+function loadScene(value){const scene=validateScene(value);session.objects=scene.objects;$('seed').value=scene.seed;selected=scene.objects[0]?.id??null;reset();refreshObjects();$('notice').textContent='Scene loaded. Drone and neural state reset.';}
+$('pause').onclick=()=>{if(session.running)pause();else{session.running=true;nextStep=0;session.record('resume');updateRunUI();}};
+$('reset').onclick=reset;
+$('connected').onchange=e=>{session.connected=e.target.checked;if(!session.connected)session.command={forward:0,turn:0};session.record('connection');updateTelemetry();};
+$('cut').onchange=e=>{session.cut=e.target.checked;reset();session.record('synaptic-transmission');};
+$('heat').onclick=()=>{$('heat').setAttribute('aria-pressed',String(arena.toggleHeat()));};
+$('camera').onclick=()=>{$('camera').textContent=arena.toggleCamera()?'Orbit camera':'Follow camera';};
+$('slice').oninput=e=>brainView?.slice(Number(e.target.value));$('brain-reset').onclick=()=>brainView?.resetView();
+for(const b of document.querySelectorAll('[data-add]'))b.onclick=()=>{if(session.objects.length>=50){$('notice').textContent='This scene supports up to 50 objects.';return;}const kind=b.dataset.add,id=`${kind}-${crypto.randomUUID()}`;const count=++objectSerial;const angle=count*2.4;session.objects.push({id,kind,name:`${kind[0].toUpperCase()+kind.slice(1)} ${String(count).padStart(2,'0')}`,x:Math.cos(angle),z:Math.sin(angle),intensity:kind==='block'?0:1,range:1.25,enabled:kind!=='block'});selected=id;session.record('add-object');refreshObjects();};
+$('source-enabled').onchange=e=>edit({enabled:e.target.checked});$('intensity').oninput=e=>edit({intensity:Number(e.target.value)});$('range').oninput=e=>edit({range:Number(e.target.value)});
+for(const axis of ['x','z'])$(`object-${axis}`).onchange=e=>{const v=Number(e.target.value);if(Number.isFinite(v))edit({[axis]:clamp(v,-3,3)});};
+$('delete-object').onclick=()=>{session.objects=session.objects.filter(o=>o.id!==selected);session.record('delete-object');refreshObjects();};
+$('save').onclick=()=>{try{downloadJson('fly-flight-scene.json',validateScene(sceneData()));}catch(e){$('notice').textContent=e.message;}};
+$('load').onclick=()=>$('scene-file').click();$('scene-file').onchange=async e=>{const file=e.target.files[0];if(!file)return;try{if(file.size>100000)throw Error('Scene file is too large.');loadScene(JSON.parse(await file.text()));}catch(error){$('notice').textContent=`Could not load scene: ${error.message}`;}e.target.value='';};
+$('export').onclick=()=>downloadJson('fly-flight-telemetry.json',{version:1,modelRevision:'abbd56a178678c63b6380ad61985392e83fd4182',simulationStep:.1,seed:session.seed,scene:sceneData(),events:session.events,samples:session.samples,retention:'Most recent 36,000 samples; events retained for current reset session.'});
+document.addEventListener('visibilitychange',()=>{if(document.hidden){pause();$('notice').textContent='Paused when the tab became hidden. Press Resume to continue.';}});
+refreshObjects();
+const odorPanel=createOdorPanel({onMode:active=>{odorMode=active;session.running=false;reset();if(active)arena.updateObjects([],null);else refreshObjects();updateRunUI();},onActivity:spikes=>{brainView?.update(spikes);$('active').textContent=brainView?.state().active.toLocaleString()??'—';}});
+function animate(now){
+  requestAnimationFrame(animate);
+  if(!pauseRequested && now>=nextStep){const request=session.request();if(request){worker.postMessage(request);nextStep=now+100;}}
+  const alpha=session.running?clamp((now-lastCommit)/100,0,1):1;
+  const p={...session.pose};for(const key of ['x','y','z','yaw','vx','vz','turn','time'])p[key]=previous[key]+(session.pose[key]-previous[key])*alpha;
+  arena.render(p,p.time);brainView?.render();
+}
+requestAnimationFrame(animate);
+// Read-only browser diagnostics; controls remain ordinary UI events.
+window.flyFlight={state:()=>({ready:session.ready,running:session.running,pending:session.pending,generation:session.generation,pose:{...session.pose},command:{...session.command},connected:session.connected,cut:session.cut,seed:session.seed,objects:structuredClone(session.objects),samples:session.samples.length,brain:brainView?.state(),arena:arena.state(),stimulus:{...session.stimulus},odor:odorPanel.state()})};

@@ -1,0 +1,108 @@
+{
+  "description": "Single-source, fixed-seed approach pilot. Success means entering 0.25 m within 30 simulation seconds. Not a general navigation benchmark. Disconnected control integrates zero commands; separate tests verify disconnect gating.",
+  "source": {
+    "x": 0.8,
+    "z": -0.6,
+    "intensity": 1,
+    "range": 1.25,
+    "enabled": true
+  },
+  "rows": [
+    {
+      "connected": true,
+      "seed": 23,
+      "headingDegrees": 0,
+      "duration": 30,
+      "initialDistance": 1,
+      "minimumDistance": 0.01699402856264519,
+      "finalDistance": 0.42200786620352065,
+      "reachedWithin25cm": true,
+      "firstApproachTime": 4.000000000000002,
+      "distanceTravelled": 6.1034313396923725
+    },
+    {
+      "connected": false,
+      "seed": 23,
+      "headingDegrees": 0,
+      "duration": 30,
+      "initialDistance": 1,
+      "minimumDistance": 1,
+      "finalDistance": 1,
+      "reachedWithin25cm": false,
+      "firstApproachTime": null,
+      "distanceTravelled": 0
+    },
+    {
+      "connected": true,
+      "seed": 23,
+      "headingDegrees": 90,
+      "duration": 30,
+      "initialDistance": 1,
+      "minimumDistance": 0.027867774707275084,
+      "finalDistance": 0.3804734960231813,
+      "reachedWithin25cm": true,
+      "firstApproachTime": 4.300000000000001,
+      "distanceTravelled": 6.0102366943006285
+    },
+    {
+      "connected": false,
+      "seed": 23,
+      "headingDegrees": 90,
+      "duration": 30,
+      "initialDistance": 1,
+      "minimumDistance": 1,
+      "finalDistance": 1,
+      "reachedWithin25cm": false,
+      "firstApproachTime": null,
+      "distanceTravelled": 0
+    },
+    {
+      "connected": true,
+      "seed": 23,
+      "headingDegrees": 180,
+      "duration": 30,
+      "initialDistance": 1,
+      "minimumDistance": 0.004060310477565785,
+      "finalDistance": 0.2264129155469961,
+      "reachedWithin25cm": true,
+      "firstApproachTime": 7.29999999999999,
+      "distanceTravelled": 5.424155954477408
+    },
+    {
+      "connected": false,
+      "seed": 23,
+      "headingDegrees": 180,
+      "duration": 30,
+      "initialDistance": 1,
+      "minimumDistance": 1,
+      "finalDistance": 1,
+      "reachedWithin25cm": false,
+      "firstApproachTime": null,
+      "distanceTravelled": 0
+    },
+    {
+      "connected": true,
+      "seed": 23,
+      "headingDegrees": -90,
+      "duration": 30,
+      "initialDistance": 1,
+      "minimumDistance": 0.026301290349027496,
+      "finalDistance": 0.36684960404725836,
+      "reachedWithin25cm": true,
+      "firstApproachTime": 6.699999999999992,
+      "distanceTravelled": 5.88812222084119
+    },
+    {
+      "connected": false,
+      "seed": 23,
+      "headingDegrees": -90,
+      "duration": 30,
+      "initialDistance": 1,
+      "minimumDistance": 1,
+      "finalDistance": 1,
+      "reachedWithin25cm": false,
+      "firstApproachTime": null,
+      "distanceTravelled": 0
+    }
+  ]
+}
