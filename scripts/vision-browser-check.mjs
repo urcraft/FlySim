@@ -1,0 +1,36 @@
+import {chromium} from '@playwright/test';
+import fs from 'node:fs';
+import assert from 'node:assert/strict';
+const browser=await chromium.launch({headless:true,...(process.env.CHROMIUM_PATH?{executablePath:process.env.CHROMIUM_PATH}:{}),args:['--enable-webgl','--use-angle=swiftshader','--enable-unsafe-swiftshader']});
+const page=await browser.newPage({viewport:{width:1440,height:1150}}),errors=[],checks=[];
+page.on('pageerror',e=>errors.push(e.message));
+const state=()=>page.evaluate(()=>window.flyFlight.state());
+const check=(name,ok)=>{assert.ok(ok,name);checks.push(name);};
+const wait=()=>page.waitForFunction(()=>window.flyFlight.state().pose.time>=1,null,{timeout:30000});
+fs.mkdirSync('test-results',{recursive:true});
+try{
+  await page.goto(process.env.FLY_FLIGHT_URL||'http://127.0.0.1:4173/');
+  await page.waitForFunction(()=>window.flyFlight?.state().ready,null,{timeout:60000});
+  check('original visual baseline is default',(await state()).vision.mode==='constant');
+  await page.locator('#vision-trial').click();await wait();
+  let s=await state();check('trial creates one scent source and one scentless visible post',s.objects.length===2&&s.objects[1].kind==='post'&&!s.objects[1].enabled);
+  check('stationary inspection records neural vision without displacement',s.pose.distance===0&&s.visualResponse.left>0&&s.visualResponse.right>0&&s.stimulus.visual_left>0);
+  await page.locator('#object-list button').last().click();await page.locator('#object-z').fill('-.5');await page.locator('#object-z').dispatchEvent('change');await page.locator('#reset').click();await wait();s=await state();
+  check('moving a post changes retinal side and downstream firing',s.retina.left>s.retina.right&&s.visualResponse.left>s.visualResponse.right);
+  await page.locator('#pause').click();await page.waitForFunction(()=>!window.flyFlight.state().running);const frozen=await state();
+  await page.locator('#camera').click();check('observer camera does not change input',JSON.stringify((await state()).retina)===JSON.stringify(frozen.retina));
+  await page.locator('#vision-mode').selectOption('swapped');await page.locator('#pause').click();await wait();s=await state();check('swapped control reverses sensory and downstream sides',s.stimulus.visual_right>s.stimulus.visual_left&&s.visualResponse.right>s.visualResponse.left);
+  await page.locator('#vision-mode').selectOption('blank');await wait();s=await state();check('blank control removes downstream visual response',s.visualResponse.left===0&&s.visualResponse.right===0);
+  await page.locator('#vision-mode').selectOption('environment');await page.locator('#cut').check();await wait();s=await state();check('ablation leaves visible input but no downstream response',s.stimulus.visual_left>0&&s.visualResponse.left===0&&s.visualResponse.right===0);
+  await page.locator('#cut').uncheck();await wait();await page.locator('#pause').click();await page.waitForFunction(()=>!window.flyFlight.state().running);
+  const download=page.waitForEvent('download');await page.locator('#save').click();await(await download).saveAs('test-results/vision-scene.json');
+  await page.locator('#vision-mode').selectOption('constant');await page.locator('#scene-file').setInputFiles('test-results/vision-scene.json');await page.waitForFunction(()=>window.flyFlight.state().vision.mode==='environment');check('scene round trip retains vision settings and posts',(await state()).vision.hold&&(await state()).objects[1].kind==='post');
+  await page.locator('#pause').click();await wait();await page.locator('#pause').click();await page.waitForFunction(()=>!window.flyFlight.state().running);
+  const telemetry=page.waitForEvent('download');await page.locator('#export').click();await(await telemetry).saveAs('test-results/vision-telemetry.json');const data=JSON.parse(fs.readFileSync('test-results/vision-telemetry.json'));
+  check('export includes sensor pose, visual settings, neural response and clearance',data.samples.length&&data.samples[0].sensorPose&&data.samples[0].visualResponse&&data.samples[0].vision.mode==='environment'&&Number.isFinite(data.samples[0].clearance));
+  await page.screenshot({path:'test-results/vision-desktop.png',fullPage:true});await page.setViewportSize({width:390,height:844});check('narrow layout has no horizontal overflow',await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));await page.screenshot({path:'test-results/vision-mobile.png',fullPage:true});
+  await page.locator('#odor-mode').click();check('odor mode hides visual controls and holds navigation',!(await page.locator('#vision-panel').isVisible())&&!(await state()).running);await page.locator('#flight-mode').click();check('return from odor mode preserves vision settings',(await state()).vision.mode==='environment'&&await page.locator('#vision-panel').isVisible());
+  await page.locator('#vision-hold').uncheck();await page.locator('#pause').click();await wait();check('release from inspection resumes scent-driven flight',(await state()).pose.distance>0);
+  check('no browser errors',errors.length===0);
+  fs.writeFileSync('test-results/vision-browser.json',JSON.stringify({checks,errors,state:await state()},null,2)+'\n');console.log(`Passed ${checks.length} vision browser checks.`);
+}catch(e){await page.screenshot({path:'test-results/vision-failure.png',fullPage:true});throw e;}finally{await browser.close();}

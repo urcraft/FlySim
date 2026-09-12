@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
 import {clamp,scentAt} from './model.js';
+import {VISION} from './vision-core.js';
 
 const material=(color,extra={})=>new THREE.MeshStandardMaterial({color,roughness:.65,...extra});
 function mesh(geometry,mat,parent,x=0,y=0,z=0){const m=new THREE.Mesh(geometry,mat);m.position.set(x,y,z);m.castShadow=true;m.receiveShadow=true;parent.add(m);return m;}
@@ -49,6 +50,7 @@ export function createArena(host,{onSelect,onMove}) {
       const fruit=mesh(new THREE.SphereGeometry(.095,24,20),material('#b55039'),group,0,.1,0);fruit.scale.y=.92;
       mesh(new THREE.CylinderGeometry(.009,.013,.065,8),material('#60513c'),group,0,.20,0);
       const leaf=mesh(new THREE.SphereGeometry(.035,12,8),material('#65853f'),group,.035,.20,0);leaf.scale.set(1,.12,.45);leaf.rotation.z=.3;
+    }else if(o.kind==='post'){mesh(new THREE.CylinderGeometry(VISION.postRadius,VISION.postRadius,VISION.postHeight,64),material('#252c2a'),group,0,VISION.postHeight/2,0);
     }else{mesh(new THREE.BoxGeometry(.19,.19,.19),material('#a2ac9b'),group,0,.11,0);}
     const ring=mesh(new THREE.RingGeometry(.16,.17,48),new THREE.MeshBasicMaterial({color:0x94a47e,side:THREE.DoubleSide}),group,0,.023,0);ring.rotation.x=-Math.PI/2;
     const hit=mesh(new THREE.CylinderGeometry(.19,.19,.3,12),new THREE.MeshBasicMaterial({visible:false}),group,0,.13,0);hit.userData.id=o.id;

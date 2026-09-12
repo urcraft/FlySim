@@ -13,7 +13,7 @@ Evidence labels matter: **literature** describes experiments on real animals; **
 | Odor mixtures | Linear mixtures are implemented as unscored probes. Real mixture interactions, component separation, and mixture-driven behavior remain unvalidated. |
 | Spontaneous sensory activity and inhibition | Odor trials include a normalized baseline and can reduce input below it. Calibrated spontaneous firing, receptor kinetics, and odor-evoked inhibition are not implemented. Navigation still uses the original broad positive drive. |
 | Odor-specific approach/avoidance | Not implemented. The original movement readout suppresses the restricted-population responses tested below. |
-| Environment-driven vision and collision avoidance | Not implemented. Constant visual background stimulation is not seeing the rendered scene. |
+| Environment-driven vision and collision avoidance | Coarse two-field post-silhouette sensing and a stationary response assay are implemented; see [VISION_EXPERIMENT.md](VISION_EXPERIMENT.md). Validated retinotopy, looming selectivity, and biological avoidance remain unestablished. |
 | Plumes, wind, hunger, learning, physical flight | Not implemented. These need new mechanisms and independent validation, rather than renamed UI settings. |
 
 [README.md](README.md) describes the running app; [ALTERNATIVES.md](ALTERNATIVES.md) records design tradeoffs. This notebook supplies the underlying research and candidate experiments.
@@ -101,13 +101,15 @@ Looming is the expanding retinal image of an approaching object. A study of evas
 
 Flying odor tracking combines olfactory and visual sensorimotor reflexes, including responses after encountering and losing a plume. This motivates wind, visual feedback, and odor history in future navigation assays. It does not validate our current radial concentration field or heading-based split. [Van Breugel & Dickinson, 2014](https://pubmed.ncbi.nlm.nih.gov/24440395/).
 
-### What our app currently supplies
+### Original baseline and current visual extension
 
-Navigation gives the annotated visual groups a constant input of `0.45 × 0.65 = 0.2925`: 5,892 left and 5,458 right cells. These counts describe selected input groups, not the full number of visual neurons. No rendered pixels, optical flow, looming, object geometry, or camera pose drive them. Odor trials provide no external visual stimulation. The anatomical display is an output visualization; it is not a sensory input.
+Navigation gives the annotated visual groups a constant input of `0.45 × 0.65 = 0.2925`: 5,892 left and 5,458 right cells. These counts describe selected input groups, not the full number of visual neurons. In the original constant-background condition, no rendered pixels, optical flow, looming, object geometry, or camera pose drive them. The optional visual extension now derives two scalar drives from post silhouettes at the drone pose; see [VISION_EXPERIMENT.md](VISION_EXPERIMENT.md). Odor trials provide no external visual stimulation. The anatomical display is an output visualization; it is not a sensory input.
 
 The supplied anatomical points do not specify retinal viewing directions. A scene camera cannot simply be connected to these indices and called validated fly vision. Photoreceptors also have graded responses that a uniform spiking toy model does not automatically reproduce.
 
-### Proposed first visual assay — not implemented
+### Visual assay proposal and implemented first approximation
+
+**Update:** the controlled post assay is implemented with expanding, receding, translating, static, brightness-matched, temporally shuffled, and blank inputs. Strong brightness-matched responses mean looming selectivity is not established. The mapping has only two uniform half-fields, and the readout uses connectivity-defined downstream cells rather than annotated LPLC2. The remaining proposal below requires a validated spatial mapping and candidate circuit measurements. See [VISION_EXPERIMENT.md](VISION_EXPERIMENT.md).
 
 Keep the drone stationary and present one expanding dark object against a controlled background. Define and document a retinotopic input mapping and preprocessing assumptions. Record candidate visual populations, including LPLC2 where the graph's annotations support identification, and downstream responses.
 

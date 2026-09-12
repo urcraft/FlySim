@@ -1,0 +1,115 @@
+{
+  "checks": [
+    "original visual baseline is default",
+    "trial creates one scent source and one scentless visible post",
+    "stationary inspection records neural vision without displacement",
+    "moving a post changes retinal side and downstream firing",
+    "observer camera does not change input",
+    "swapped control reverses sensory and downstream sides",
+    "blank control removes downstream visual response",
+    "ablation leaves visible input but no downstream response",
+    "scene round trip retains vision settings and posts",
+    "export includes sensor pose, visual settings, neural response and clearance",
+    "narrow layout has no horizontal overflow",
+    "odor mode hides visual controls and holds navigation",
+    "return from odor mode preserves vision settings",
+    "release from inspection resumes scent-driven flight",
+    "no browser errors"
+  ],
+  "errors": [],
+  "state": {
+    "ready": true,
+    "running": true,
+    "pending": false,
+    "generation": 12,
+    "pose": {
+      "x": 0.0009414170659761364,
+      "z": 0.000007956115059315428,
+      "y": 0.65,
+      "yaw": 0.011219400701850245,
+      "vx": 0.0028534260408128276,
+      "vz": 0.00001223715014258325,
+      "turn": 0.14549255312082526,
+      "time": 1.0999999999999999,
+      "distance": 0.0009414522232687507
+    },
+    "command": {
+      "forward": 0.0035213038174353875,
+      "turn": 0.19388484583212634
+    },
+    "connected": true,
+    "cut": false,
+    "seed": 23,
+    "objects": [
+      {
+        "id": "trial-source",
+        "kind": "banana",
+        "name": "Trial scent",
+        "x": 2.5,
+        "z": 0,
+        "intensity": 1,
+        "range": 1.25,
+        "enabled": true
+      },
+      {
+        "id": "trial-post",
+        "kind": "post",
+        "name": "Visual post",
+        "x": 1,
+        "z": -0.5,
+        "intensity": 0,
+        "range": 1.25,
+        "enabled": false
+      }
+    ],
+    "samples": 11,
+    "brain": {
+      "neurons": 139255,
+      "active": 8612,
+      "frames": 252,
+      "sequence": 108,
+      "cut": 2,
+      "meshVertices": 48995
+    },
+    "arena": {
+      "objects": 2,
+      "heatVisible": false,
+      "follow": true
+    },
+    "stimulus": {
+      "olfactory_left": 0.06447387919778139,
+      "olfactory_right": 0.06416289140552796,
+      "visual_left": 0.16666666666666666,
+      "visual_right": 0,
+      "mechanosensory_left": 0,
+      "mechanosensory_right": 0
+    },
+    "vision": {
+      "mode": "environment",
+      "avoidance": false,
+      "hold": false
+    },
+    "visualResponse": {
+      "left": 0.12921108742004264,
+      "right": 0
+    },
+    "retina": {
+      "left": 0.16666666666666666,
+      "right": 0,
+      "drive": {
+        "left": 0.16666666666666666,
+        "right": 0
+      }
+    },
+    "clearance": 0.8171955998447628,
+    "overlap": false,
+    "odor": {
+      "active": false,
+      "ready": true,
+      "busy": false,
+      "trialCount": 0,
+      "summary": null,
+      "requestId": 0
+    }
+  }
+}

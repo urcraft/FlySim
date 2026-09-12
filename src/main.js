@@ -4,6 +4,9 @@ import {createBrainView} from './brain-view.js';
 import {initialObjects,validateScene,clamp} from './model.js';
 import {Session} from './session.js';
 import {createOdorPanel} from './odor-panel.js';
+import {createVisionPanel} from './vision-panel.js';
+import {defaultVision} from './vision-core.js';
+let visionPanel;
 
 const $=id=>document.getElementById(id),session=new Session(initialObjects());
 let selected=session.objects[0].id,brainView,workerReady=false,anatomyReady=false,failed=false;
@@ -29,7 +32,7 @@ worker.onmessage=({data:m})=>{
 worker.postMessage({type:'init',graphUrl:new URL('brain/connectome.bin.gz',location.href).href,metaUrl:new URL('brain/channels.json',location.href).href,seed:session.seed,generation:session.generation});
 createBrainView($('brain'),{onProgress:showProgress}).then(view=>{brainView=view;anatomyReady=true;checkReady();}).catch(fail);
 
-function updateRunUI(){$('pause').textContent=session.running?'Pause':'Resume';$('pause').disabled=!session.ready||odorMode;$('reset').disabled=!session.ready||odorMode;$('connected').disabled=odorMode;$('run-status').textContent=odorMode?'HOVER HOLD':pauseRequested?'PAUSING':session.running?'RUNNING':'PAUSED';}
+function updateRunUI(){$('pause').textContent=session.running?'Pause':'Resume';$('pause').disabled=!session.ready||odorMode;$('reset').disabled=!session.ready||odorMode;$('connected').disabled=odorMode;$('run-status').textContent=(odorMode||session.vision.hold)?'HOVER HOLD':pauseRequested?'PAUSING':session.running?'RUNNING':'PAUSED';}
 function pause(){if(!session.running)return;if(session.pending){pauseRequested=true;}else{session.running=false;}session.record('pause');updateRunUI();}
 function reset(){const seed=Number($('seed').value);if(!Number.isInteger(seed)||seed<0||seed>4294967295){$('notice').textContent='Seed must be an integer between 0 and 4294967295.';return;}session.seed=seed;session.reset();pauseRequested=false;previous={...session.pose};lastCommit=performance.now();nextStep=0;arena.clearTrail();brainView?.update(new Uint8Array(139255));if(workerReady)worker.postMessage({type:'reset',seed:session.seed,generation:session.generation});updateRunUI();updateTelemetry();}
 function refreshObjects(){
@@ -39,10 +42,11 @@ function refreshObjects(){
   $('object-count').textContent=`${session.objects.length} OBJECTS`;
   const o=session.objects.find(o=>o.id===selected);$('object-editor').hidden=!o;
   if(o){$('selected-name').textContent=o.name;$('source-enabled').checked=o.enabled;$('intensity').value=o.intensity;$('range').value=o.range;$('intensity-value').textContent=o.intensity.toFixed(2);$('range-value').textContent=`${o.range.toFixed(2)} m`;$('object-x').value=o.x.toFixed(2);$('object-z').value=o.z.toFixed(2);}
-  arena.updateObjects(session.objects,selected);updateTelemetry();
+  arena.updateObjects(session.objects,selected);if(!session.pending)session.sense();updateTelemetry();
 }
 function edit(change){const o=session.objects.find(o=>o.id===selected);if(!o)return;Object.assign(o,change);session.record('edit-object');refreshObjects();}
 function updateTelemetry(){
+  visionPanel?.update(session);
   const p=session.pose,a=session.activity,f=a?.filtered||{left:0,right:0,scentLeft:0,scentRight:0};
   const mins=Math.floor(p.time/60),secs=(p.time%60).toFixed(1).padStart(4,'0');$('timer').textContent=`${String(mins).padStart(2,'0')}:${secs}`;
   for(const side of ['left','right']){const value=session.stimulus[`olfactory_${side}`];$(`sense-${side}`).value=value;$(`sense-${side}-value`).textContent=value.toFixed(3);}
@@ -53,8 +57,8 @@ function updateTelemetry(){
   $('active').textContent=brainView?brainView.state().active.toLocaleString():'—';
 }
 function downloadJson(name,data){const url=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'}));const a=document.createElement('a');a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);}
-function sceneData(){return {version:1,seed:Number($('seed').value),objects:structuredClone(session.objects)};}
-function loadScene(value){const scene=validateScene(value);session.objects=scene.objects;$('seed').value=scene.seed;selected=scene.objects[0]?.id??null;reset();refreshObjects();$('notice').textContent='Scene loaded. Drone and neural state reset.';}
+function sceneData(){return {version:1,seed:Number($('seed').value),objects:structuredClone(session.objects),vision:{...session.vision}};}
+function loadScene(value){const scene=validateScene(value);session.objects=scene.objects;session.vision=scene.vision??defaultVision();$('seed').value=scene.seed;selected=scene.objects[0]?.id??null;reset();refreshObjects();$('notice').textContent='Scene loaded. Drone and neural state reset.';}
 $('pause').onclick=()=>{if(session.running)pause();else{session.running=true;nextStep=0;session.record('resume');updateRunUI();}};
 $('reset').onclick=reset;
 $('connected').onchange=e=>{session.connected=e.target.checked;if(!session.connected)session.command={forward:0,turn:0};session.record('connection');updateTelemetry();};
@@ -62,7 +66,7 @@ $('cut').onchange=e=>{session.cut=e.target.checked;reset();session.record('synap
 $('heat').onclick=()=>{$('heat').setAttribute('aria-pressed',String(arena.toggleHeat()));};
 $('camera').onclick=()=>{$('camera').textContent=arena.toggleCamera()?'Orbit camera':'Follow camera';};
 $('slice').oninput=e=>brainView?.slice(Number(e.target.value));$('brain-reset').onclick=()=>brainView?.resetView();
-for(const b of document.querySelectorAll('[data-add]'))b.onclick=()=>{if(session.objects.length>=50){$('notice').textContent='This scene supports up to 50 objects.';return;}const kind=b.dataset.add,id=`${kind}-${crypto.randomUUID()}`;const count=++objectSerial;const angle=count*2.4;session.objects.push({id,kind,name:`${kind[0].toUpperCase()+kind.slice(1)} ${String(count).padStart(2,'0')}`,x:Math.cos(angle),z:Math.sin(angle),intensity:kind==='block'?0:1,range:1.25,enabled:kind!=='block'});selected=id;session.record('add-object');refreshObjects();};
+for(const b of document.querySelectorAll('[data-add]'))b.onclick=()=>{if(session.objects.length>=50){$('notice').textContent='This scene supports up to 50 objects.';return;}const kind=b.dataset.add,id=`${kind}-${crypto.randomUUID()}`;const count=++objectSerial;const angle=count*2.4;session.objects.push({id,kind,name:`${kind[0].toUpperCase()+kind.slice(1)} ${String(count).padStart(2,'0')}`,x:Math.cos(angle),z:Math.sin(angle),intensity:['block','post'].includes(kind)?0:1,range:1.25,enabled:!['block','post'].includes(kind)});selected=id;session.record('add-object');refreshObjects();};
 $('source-enabled').onchange=e=>edit({enabled:e.target.checked});$('intensity').oninput=e=>edit({intensity:Number(e.target.value)});$('range').oninput=e=>edit({range:Number(e.target.value)});
 for(const axis of ['x','z'])$(`object-${axis}`).onchange=e=>{const v=Number(e.target.value);if(Number.isFinite(v))edit({[axis]:clamp(v,-3,3)});};
 $('delete-object').onclick=()=>{session.objects=session.objects.filter(o=>o.id!==selected);session.record('delete-object');refreshObjects();};
@@ -70,6 +74,7 @@ $('save').onclick=()=>{try{downloadJson('fly-flight-scene.json',validateScene(sc
 $('load').onclick=()=>$('scene-file').click();$('scene-file').onchange=async e=>{const file=e.target.files[0];if(!file)return;try{if(file.size>100000)throw Error('Scene file is too large.');loadScene(JSON.parse(await file.text()));}catch(error){$('notice').textContent=`Could not load scene: ${error.message}`;}e.target.value='';};
 $('export').onclick=()=>downloadJson('fly-flight-telemetry.json',{version:1,modelRevision:'abbd56a178678c63b6380ad61985392e83fd4182',simulationStep:.1,seed:session.seed,scene:sceneData(),events:session.events,samples:session.samples,retention:'Most recent 36,000 samples; events retained for current reset session.'});
 document.addEventListener('visibilitychange',()=>{if(document.hidden){pause();$('notice').textContent='Paused when the tab became hidden. Press Resume to continue.';}});
+visionPanel=createVisionPanel({onChange:change=>{Object.assign(session.vision,change);reset();session.record('vision-settings');},onTrial:()=>loadScene({version:1,seed:23,vision:{mode:'environment',avoidance:false,hold:true},objects:[{id:'trial-source',kind:'banana',name:'Trial scent',x:2.5,z:0,intensity:1,range:1.25,enabled:true},{id:'trial-post',kind:'post',name:'Visual post',x:1,z:0,intensity:0,range:1.25,enabled:false}]})});
 refreshObjects();
 const odorPanel=createOdorPanel({onMode:active=>{odorMode=active;session.running=false;reset();if(active)arena.updateObjects([],null);else refreshObjects();updateRunUI();},onActivity:spikes=>{brainView?.update(spikes);$('active').textContent=brainView?.state().active.toLocaleString()??'—';}});
 function animate(now){
@@ -81,4 +86,4 @@ function animate(now){
 }
 requestAnimationFrame(animate);
 // Read-only browser diagnostics; controls remain ordinary UI events.
-window.flyFlight={state:()=>({ready:session.ready,running:session.running,pending:session.pending,generation:session.generation,pose:{...session.pose},command:{...session.command},connected:session.connected,cut:session.cut,seed:session.seed,objects:structuredClone(session.objects),samples:session.samples.length,brain:brainView?.state(),arena:arena.state(),stimulus:{...session.stimulus},odor:odorPanel.state()})};
+window.flyFlight={state:()=>({ready:session.ready,running:session.running,pending:session.pending,generation:session.generation,pose:{...session.pose},command:{...session.command},connected:session.connected,cut:session.cut,seed:session.seed,objects:structuredClone(session.objects),samples:session.samples.length,brain:brainView?.state(),arena:arena.state(),stimulus:{...session.stimulus},vision:{...session.vision},visualResponse:session.activity?.visualResponse,retina:session.retina?{left:session.retina.left,right:session.retina.right,drive:session.retina.drive}:null,clearance:session.clearance,overlap:session.overlap,odor:odorPanel.state()})};

@@ -1,3 +1,4 @@
+import {validateVision} from './vision-core.js';
 export const STEP = 0.1;
 export const clamp = (x, lo, hi) => Math.max(lo, Math.min(hi, x));
 export const initialPose = () => ({x:0,z:0,y:.65,yaw:0,vx:0,vz:0,turn:0,time:0,distance:0});
@@ -39,9 +40,9 @@ export function validateScene(value) {
   if(!value || value.version!==1 || !Number.isInteger(value.seed)||value.seed<0||value.seed>4294967295 || !Array.isArray(value.objects)||value.objects.length>50)throw Error('Invalid scene: expected version 1, a uint32 seed, and up to 50 objects.');
   const seen=new Set();
   const objects=value.objects.map(o=>{
-    if(!o||typeof o.id!=='string'||!o.id||o.id.length>80||seen.has(o.id)||!['banana','apple','block'].includes(o.kind)||typeof o.name!=='string'||o.name.length>80||typeof o.enabled!=='boolean')throw Error('Invalid object identity or appearance.');
+    if(!o||typeof o.id!=='string'||!o.id||o.id.length>80||seen.has(o.id)||!['banana','apple','block','post'].includes(o.kind)||typeof o.name!=='string'||o.name.length>80||typeof o.enabled!=='boolean')throw Error('Invalid object identity or appearance.');
     for(const [key,lo,hi]of [['x',-3,3],['z',-3,3],['intensity',0,2],['range',.25,4]])if(!Number.isFinite(o[key])||o[key]<lo||o[key]>hi)throw Error(`Invalid object ${key}.`);
     seen.add(o.id);return {id:o.id,kind:o.kind,name:o.name,x:o.x,z:o.z,intensity:o.intensity,range:o.range,enabled:o.enabled};
   });
-  return {version:1,seed:value.seed,objects};
+  return {version:1,seed:value.seed,objects,...(value.vision!==undefined?{vision:validateVision(value.vision)}:{})};
 }

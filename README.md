@@ -4,6 +4,8 @@ A browser-only scent-navigation experiment: a FlyWire-derived connectome supplie
 
 **New: odor discrimination.** Select **02 · Odor discrimination** to present measured ethyl acetate / ethyl butyrate profiles, inspect downstream activity, and run a 148-trial benchmark with intact, disabled, and shuffled synapses. The drone stays in hover hold. See [ODOR_EXPERIMENT.md](ODOR_EXPERIMENT.md) for protocol, data provenance, and results—including the strong shuffled-control performance.
 
+**Environment vision:** add dark posts and choose environment input to drive the neural visual populations from the drone’s view. A stationary inspection mode, blank/swapped controls, and a 126-trial response assay are available. This coarse two-field input does not establish biological looming detection. See [VISION_EXPERIMENT.md](VISION_EXPERIMENT.md).
+
 ## Run locally
 
 Requires Node.js 22.12+ and a modern browser with WebGL, Web Workers, and gzip DecompressionStream support. Node 24.12 was used for validation. All neural assets are bundled; npm installs the development dependencies. No Python, GPU account, external API, robot simulator, or backend is required.
@@ -61,7 +63,7 @@ Microfly's neural dynamics are retained: membrane decay 0.94 per tick, refractor
 
 The app requests ten neural ticks for every 0.1 seconds of simulation time. A single worker batch is outstanding at most. Each accepted response advances drone dynamics through six substeps. Rendering interpolates between committed poses. Generation IDs invalidate responses from runs that have been reset. Neural ticks are toy model steps, not calibrated biological milliseconds.
 
-For each enabled source, concentration is `0.95 × intensity × exp(-distance/range)`. Microfly's heading gain and left/right bearing split are applied per source; contributions are summed and each sensory input is clamped to [0,1]. Ambient visual stimulation remains at Microfly's default constant level. Mechanosensory input is zero in the open arena.
+For each enabled source, concentration is `0.95 × intensity × exp(-distance/range)`. Microfly's heading gain and left/right bearing split are applied per source; contributions are summed and each sensory input is clamped to [0,1]. Default navigation retains Microfly's constant visual background. Optional environment vision replaces it with coarse post-silhouette drive (see VISION_EXPERIMENT.md). Mechanosensory input is zero in the open arena.
 
 ALPN left/right firing contrast controls turning. Descending firing supplies forward drive, gated by downstream olfactory activity. The unchanged neural decoder uses EMA coefficient 0.3, maximum forward speed 0.24 m/s, and maximum yaw rate 0.7 rad/s.
 
@@ -78,7 +80,7 @@ The 6 × 6 m floor is a visual reference and source-placement area, not an invis
 - `src/session.js`: simulation state, single outstanding batch, generation handling, samples, and events.
 - `src/arena.js`, `src/brain-view.js`, `src/main.js`: scene, anatomy, and UI.
 
-Scene format version 1 contains `seed` and `objects`; every object contains `id`, `kind`, `name`, `x`, `z`, `intensity`, `range`, and `enabled`. Imports validate bounded numeric values and unique IDs and reject unknown versions. Exported telemetry retains the most recent 36,000 samples (one hour of simulation time); events are retained for the current reset session. No data is automatically uploaded or saved. `window.flyFlight.state()` exposes a read-only diagnostic snapshot.
+Scene format version 1 contains `seed` and `objects`, plus optional validated `vision` settings (mode, avoidance, hold); every object contains `id`, `kind`, `name`, `x`, `z`, `intensity`, `range`, and `enabled`. Imports validate bounded numeric values and unique IDs and reject unknown versions. Exported telemetry retains the most recent 36,000 samples (one hour of simulation time); events are retained for the current reset session. No data is automatically uploaded or saved. `window.flyFlight.state()` exposes a read-only diagnostic snapshot.
 
 ## Validation
 
