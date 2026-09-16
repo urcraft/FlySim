@@ -1,0 +1,49 @@
+# Resume FlySim
+
+Updated 2026-09-16. Read [AGENTS.md](AGENTS.md) for project constraints and commit policy, then this note for session context.
+
+## Current delivery
+
+The standalone repository is on `master`. Completed application stages:
+
+- `54719a0`: navigation and stationary odor-discrimination baseline.
+- `e168559`: environment post silhouettes and controlled visual assay.
+- `d277fa9`: engineered neural avoidance, intervention controls and retained failures.
+- `eb49756`: original procedural cockpit fly, command levers, foreleg IK and pilot camera.
+- `4c04599`: redesigned fly anatomy and cockpit integrated into the drone hull.
+
+The latest request was to preserve context for a new chat. No implementation task is currently outstanding or newly approved. The next stage needs to follow the user's next request; research candidates below are not automatic commitments.
+
+## Visual design feedback to retain
+
+The user requested inspiration from other procedural fly demos, explicitly without copying their code. All cockpit code and geometry are original; no external fly assets or runtime dependencies were added.
+
+The user rejected the initial fly as visually poor: stacked round forms, stick legs, a large raised platform, and obstructive overhead rails. Preserve the subsequent direction: tapered banded abdomen, faceted red eyes without cartoon pupils, fine antennae/bristles, thin veined wings, tapered legs and an oval cockpit with dark footwell and integrated console. The user acknowledged the revision and requested this handoff; do not assume further aesthetic approval beyond that.
+
+Inspect the [latest cockpit preview](validation/pilot-redesign-close.png) before changing it. The older `pilot-desktop.png` and `pilot-mobile.png` show the rejected first version and remain historical evidence.
+
+`src/pilot.js` owns original geometry and two-link foreleg IK. `src/arena.js` mounts the cockpit and implements the close-up camera; `src/main.js` passes accepted neural commands and connection/hold flags. The left lever displays forward speed, the right displays yaw. Disconnection opens an amber clutch while neural intent may continue moving the levers. Hover hold also disengages it; odor mode centers the levers. These are illustrative display mappings with no control authority. The neural graph, sensory encoder and flight dynamics are unchanged.
+
+## Verification and running locally
+
+- Latest revision: 18 unit/full-graph tests pass, 26 navigation browser checks pass, production build passes with the existing chunk-size advisory.
+- Desktop, narrow and arena views were inspected. IK is checked at command extrema; browser checks cover pause, camera changes, disconnected intent and ablated neutral controls.
+- Latest browser evidence: [pilot-redesign-browser.json](validation/pilot-redesign-browser.json). Earlier standalone browser probes also checked visual hold and odor-mode parking; the full odor benchmark was not rerun for this visual revision.
+- At handoff, Vite is listening at `http://127.0.0.1:5173/`. Check the port before starting another server; the process may not survive a later restart. Use `npm run dev` if needed.
+- Browser validation used installed Chrome with `CHROMIUM_PATH` set to its local executable; see [AGENTS.md](AGENTS.md) for portable commands. No new dependencies were installed.
+
+## Open agenda and scientific limits
+
+The user asked whether a smaller network could do the same task. No advantage or necessity of the full graph has been demonstrated. A smaller trained network and conventional reactive controller, given equivalent sensory inputs and output bounds, would be useful separately labeled comparisons on unseen layouts. This comparison is proposed, not implemented.
+
+Other candidates, with detail in [RESEARCH.md](RESEARCH.md) and [ALTERNATIVES.md](ALTERNATIVES.md):
+
+- Stronger odor controls: multiple independently shuffled graphs, sensory-vector and random-projection baselines, more odors and independently sampled evaluation trials.
+- Spatial/temporal visual sensing and a readout that distinguishes approaching obstacles from harmless side posts; evaluate any tuning with new seeds and layouts.
+- Broader navigation tests, including competing sources, overshoot and settling. Reliable source capture remains unsolved.
+
+Retain the negative results: intact odor discrimination scored 36/36 versus 34/36 for one shuffled graph. Avoidance achieved zero overlaps but only 11/15 approaches (5/9 in direct-obstacle layouts); swapped vision also avoided overlaps but largely failed approaches. See [ODOR_EXPERIMENT.md](ODOR_EXPERIMENT.md) and [VISION_EXPERIMENT.md](VISION_EXPERIMENT.md).
+
+## Resource-measurement caveat
+
+An earlier chat response estimated simulation memory/CPU from unidentified active browser renderer processes. The renderer-to-FlySim association was not verified, the tab's active state was not confirmed, isolated browser attempts were blocked, and shared GPU counters reported invalid samples. Do not cite the reported 0.5–0.7 GB / 0.5–1.5% machine CPU or GPU percentages as a measured FlySim budget. Vite alone was positively identified at about 106 MiB working set with zero sampled CPU over five seconds. A reliable future benchmark needs verified tab/process attribution, confirmed running/paused states, and valid counters; no reproducible resource benchmark was added.

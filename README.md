@@ -27,6 +27,8 @@ The browser loads roughly 17 MB of model, anatomy, and application assets before
 
 ## Use the lab
 
+For the current development checkpoint and open agenda, see [HANDOFF.md](HANDOFF.md).
+
 - **Pilot camera** shows an original procedural fly in an open cockpit. Its front legs follow speed and steering levers with two-link inverse kinematics; folded wings and four bracing legs complete the illustration. Lever positions display the accepted neural command before connection/hold gating. The amber, separated clutch indicates disconnected or hover-hold controls; odor mode parks the levers. This is an enlarged visual explanation, not simulated limb control or biomechanics. Camera and pilot animation do not feed back into neural inputs or drone dynamics.
 
 - The drone starts hovering at 0.65 m with one banana scent source and one unscented block. Neural simulation starts after both brain and anatomy are ready.

@@ -6,6 +6,8 @@ This directory is the standalone FlySim Git repository. Run commands from this d
 
 Read the relevant source and documentation before changing behavior:
 
+- [HANDOFF.md](HANDOFF.md): latest session state, user design feedback, verification evidence and open agenda. Read when resuming work.
+
 - [README.md](README.md): setup, controls, architecture, and model boundaries.
 - [VALIDATION.md](VALIDATION.md): navigation measurements and verification limits.
 - [ODOR_EXPERIMENT.md](ODOR_EXPERIMENT.md): implemented stationary odor protocol, provenance, and results.
@@ -35,6 +37,7 @@ Keep research that has not become code in RESEARCH.md, with sources, evidence st
 - `src/brain-worker.js`, `src/session.js`: navigation scheduling, state, samples, and events.
 - `src/odor-core.js`, `src/odor-worker.js`, `src/odor-panel.js`: odor stimuli, trials, classifier, controls, and UI.
 - `src/arena.js`, `src/brain-view.js`, `src/main.js`, `src/style.css`: world, anatomical display, and app interface.
+- `src/pilot.js`: original procedural cockpit fly and display-only foreleg IK; consumes accepted commands without affecting flight or sensory encoding.
 - `scripts/prepare-odors.mjs`: pinned data acquisition and profile preparation; network is needed only to prepare data, not to run the app.
 
 Preserve one outstanding navigation worker batch, coordinated fixed simulation steps, independent interpolated rendering, seeded resets, and generation-based rejection of stale responses. Reset must retain configured objects. Hiding the page pauses navigation and cancels active odor runs. Loading failures must be visible. Keep odor trials stationary and separate from flight commands.
