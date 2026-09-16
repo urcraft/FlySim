@@ -64,7 +64,10 @@ $('reset').onclick=reset;
 $('connected').onchange=e=>{session.connected=e.target.checked;if(!session.connected)session.command={forward:0,turn:0};session.record('connection');updateTelemetry();};
 $('cut').onchange=e=>{session.cut=e.target.checked;reset();session.record('synaptic-transmission');};
 $('heat').onclick=()=>{$('heat').setAttribute('aria-pressed',String(arena.toggleHeat()));};
-$('camera').onclick=()=>{$('camera').textContent=arena.toggleCamera()?'Orbit camera':'Follow camera';};
+const pilotButton=document.createElement('button');pilotButton.id='pilot-camera';pilotButton.className='glass';pilotButton.textContent='Pilot camera';pilotButton.setAttribute('aria-pressed','false');$('camera').after(pilotButton);
+const pilotCaption=document.createElement('div');pilotCaption.className='pilot-caption';pilotCaption.hidden=true;$('arena').append(pilotCaption);
+pilotButton.onclick=()=>{const active=arena.togglePilot();pilotButton.setAttribute('aria-pressed',String(active));pilotCaption.hidden=!active;$('camera').textContent='Follow camera';};
+$('camera').onclick=()=>{$('camera').textContent=arena.toggleCamera()?'Orbit camera':'Follow camera';pilotButton.setAttribute('aria-pressed','false');pilotCaption.hidden=true;};
 $('slice').oninput=e=>brainView?.slice(Number(e.target.value));$('brain-reset').onclick=()=>brainView?.resetView();
 for(const b of document.querySelectorAll('[data-add]'))b.onclick=()=>{if(session.objects.length>=50){$('notice').textContent='This scene supports up to 50 objects.';return;}const kind=b.dataset.add,id=`${kind}-${crypto.randomUUID()}`;const count=++objectSerial;const angle=count*2.4;session.objects.push({id,kind,name:`${kind[0].toUpperCase()+kind.slice(1)} ${String(count).padStart(2,'0')}`,x:Math.cos(angle),z:Math.sin(angle),intensity:['block','post'].includes(kind)?0:1,range:1.25,enabled:!['block','post'].includes(kind)});selected=id;session.record('add-object');refreshObjects();};
 $('source-enabled').onchange=e=>edit({enabled:e.target.checked});$('intensity').oninput=e=>edit({intensity:Number(e.target.value)});$('range').oninput=e=>edit({range:Number(e.target.value)});
@@ -82,7 +85,8 @@ function animate(now){
   if(!pauseRequested && now>=nextStep){const request=session.request();if(request){worker.postMessage(request);nextStep=now+100;}}
   const alpha=session.running?clamp((now-lastCommit)/100,0,1):1;
   const p={...session.pose};for(const key of ['x','y','z','yaw','vx','vz','turn','time'])p[key]=previous[key]+(session.pose[key]-previous[key])*alpha;
-  arena.render(p,p.time);brainView?.render();
+  arena.render(p,p.time,{command:session.activity?.command,connected:session.connected,hold:session.vision.hold,odor:odorMode,stimulus:session.stimulus});brainView?.render();
+  if(!pilotCaption.hidden)pilotCaption.textContent=`Illustrative pilot · left: speed / right: steering · ${odorMode||session.vision.hold?'hover hold':session.connected?'controls engaged':'clutch disengaged'}`;
 }
 requestAnimationFrame(animate);
 // Read-only browser diagnostics; controls remain ordinary UI events.

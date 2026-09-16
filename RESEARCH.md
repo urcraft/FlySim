@@ -204,6 +204,10 @@ To audit a future demo, trace the sensory input, information available to the de
 
 ## Deferred engineering directions and revisit criteria
 
+### Implemented cockpit illustration
+
+`src/pilot.js` adds an original procedural fly with folded wings, segmented abdomen, red eyes, antennae and six legs. Visual inspiration came from [Fly / Wirehead](https://github.com/mattyhempstead/fly-wirehead) and [FlyBrain](https://github.com/Jhongdlp/FlyBrain); no source code or assets were copied. The open cockpit and two levers visualize accepted speed/yaw commands, with analytic two-link foreleg IK. The animation has no control authority and does not model muscle activity, learning, or biological piloting. See [README.md](README.md) for camera and clutch semantics. NeuroMechFly body conversion remains deferred; no external body runtime or model asset is added.
+
 The full decision table is in [ALTERNATIVES.md](ALTERNATIVES.md). The research questions behind it remain:
 
 | Direction | First evidence needed |

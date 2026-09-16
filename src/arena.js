@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
 import {clamp,scentAt} from './model.js';
 import {VISION} from './vision-core.js';
+import {createPilot} from './pilot.js';
 
 const material=(color,extra={})=>new THREE.MeshStandardMaterial({color,roughness:.65,...extra});
 function mesh(geometry,mat,parent,x=0,y=0,z=0){const m=new THREE.Mesh(geometry,mat);m.position.set(x,y,z);m.castShadow=true;m.receiveShadow=true;parent.add(m);return m;}
@@ -21,7 +22,7 @@ export function createArena(host,{onSelect,onMove}) {
   const drone=new THREE.Group();scene.add(drone);const body=new THREE.Group();body.scale.setScalar(1.35);drone.add(body);
   const shell=material('#fafbf1',{metalness:.15}),dark=material('#303c34',{metalness:.4}),green=material('#d4f178');
   const hull=mesh(new THREE.SphereGeometry(.105,32,20),shell,body);hull.scale.set(1.35,.5,1);
-  mesh(new THREE.BoxGeometry(.11,.035,.09),dark,body,.015,.04,0);
+  const pilot=createPilot(body);
   const props=[];
   for(const x of [-1,1])for(const z of [-1,1]){
     const arm=mesh(new THREE.BoxGeometry(.23,.025,.03),shell,body,x*.07,0,z*.07);arm.rotation.y=-x*z*Math.PI/4;
@@ -35,7 +36,7 @@ export function createArena(host,{onSelect,onMove}) {
   mesh(new THREE.SphereGeometry(.018,16,12),dark,body,.105,-.037,0);
   const beam=mesh(new THREE.CylinderGeometry(.003,.003,.55,8),new THREE.MeshBasicMaterial({color:0x98a98a,transparent:true,opacity:.4}),drone,0,-.34,0);beam.castShadow=false;
   const shadowRing=mesh(new THREE.RingGeometry(.08,.09,32),new THREE.MeshBasicMaterial({color:0x728566,transparent:true,opacity:.6,side:THREE.DoubleSide}),scene,0,.026,0);shadowRing.rotation.x=-Math.PI/2;
-  const objectGroup=new THREE.Group();scene.add(objectGroup);const objectMeshes=new Map();let selected=null,objects=[],follow=false,heatVisible=false;
+  const objectGroup=new THREE.Group();scene.add(objectGroup);const objectMeshes=new Map();let selected=null,objects=[],follow=false,heatVisible=false,pilotView=false;
   const selector=mesh(new THREE.RingGeometry(.22,.235,64),new THREE.MeshBasicMaterial({color:0x668441,side:THREE.DoubleSide}),scene,0,.033,0);selector.rotation.x=-Math.PI/2;
   const heatCanvas=document.createElement('canvas');heatCanvas.width=heatCanvas.height=128;const ctx=heatCanvas.getContext('2d');const heatTexture=new THREE.CanvasTexture(heatCanvas);
   const heat=mesh(new THREE.PlaneGeometry(6,6),new THREE.MeshBasicMaterial({map:heatTexture,transparent:true,depthWrite:false}),scene,0,.028,0);heat.rotation.x=-Math.PI/2;heat.visible=false;heat.castShadow=false;
@@ -62,8 +63,9 @@ export function createArena(host,{onSelect,onMove}) {
   function ray(e){const r=renderer.domElement.getBoundingClientRect();pointer.set((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1);raycaster.setFromCamera(pointer,camera);}
   renderer.domElement.addEventListener('pointerdown',e=>{if(e.button!==0)return;ray(e);const hit=raycaster.intersectObjects(objectGroup.children,true)[0];if(hit){dragId=hit.object.userData.id;controls.enabled=false;renderer.domElement.setPointerCapture(e.pointerId);onSelect(dragId);}});
   renderer.domElement.addEventListener('pointermove',e=>{if(!dragId)return;ray(e);const point=new THREE.Vector3();if(raycaster.ray.intersectPlane(floor,point))onMove(dragId,clamp(point.x,-3,3),clamp(point.z,-3,3));});
-  const stopDrag=()=>{dragId=null;controls.enabled=!follow;};renderer.domElement.addEventListener('pointerup',stopDrag);renderer.domElement.addEventListener('pointercancel',stopDrag);
+  const stopDrag=()=>{dragId=null;controls.enabled=!follow&&!pilotView;};renderer.domElement.addEventListener('pointerup',stopDrag);renderer.domElement.addEventListener('pointercancel',stopDrag);
   const resize=()=>{const w=host.clientWidth,h=host.clientHeight;renderer.setSize(w,h);camera.aspect=w/h;camera.updateProjectionMatrix();};new ResizeObserver(resize).observe(host);resize();
-  function render(pose,visualTime){drone.position.set(pose.x,pose.y,pose.z);drone.rotation.y=pose.yaw;body.rotation.z=-Math.hypot(pose.vx,pose.vz)*.30;body.rotation.x=pose.turn*.08;props.forEach((p,i)=>p.rotation.y=visualTime*85*(i%2?1:-1));shadowRing.position.set(pose.x,.026,pose.z);if(follow){camera.position.set(pose.x-3*Math.cos(pose.yaw),2.7,pose.z+3*Math.sin(pose.yaw));controls.target.set(pose.x,.4,pose.z);}controls.update();renderer.render(scene,camera);}
-  return {render,updateObjects,toggleHeat(){heatVisible=!heatVisible;heat.visible=heatVisible;return heatVisible;},toggleCamera(){follow=!follow;controls.enabled=!follow;if(!follow){camera.position.set(3,3.6,4.2);controls.target.set(0,.1,0);}return follow;},addTrail(p){trailPoints.push(new THREE.Vector3(p.x,.04,p.z));if(trailPoints.length>3000)trailPoints.shift();trailGeometry.setFromPoints(trailPoints);},clearTrail(){trailPoints.length=0;trailGeometry.setFromPoints([]);},state:()=>({objects:objectMeshes.size,heatVisible,follow})};
+  function render(pose,visualTime,pilotSignals){drone.position.set(pose.x,pose.y,pose.z);drone.rotation.y=pose.yaw;body.rotation.z=-Math.hypot(pose.vx,pose.vz)*.30;body.rotation.x=pose.turn*.08;pilot.update(pilotSignals);props.forEach((p,i)=>p.rotation.y=visualTime*85*(i%2?1:-1));shadowRing.position.set(pose.x,.026,pose.z);if(pilotView){body.updateWorldMatrix(true,false);camera.position.copy(body.localToWorld(new THREE.Vector3(.36,.29,.39).multiplyScalar(Math.max(1,1/camera.aspect))));controls.target.copy(body.localToWorld(new THREE.Vector3(.015,.13,0)));}else if(follow){camera.position.set(pose.x-3*Math.cos(pose.yaw),2.7,pose.z+3*Math.sin(pose.yaw));controls.target.set(pose.x,.4,pose.z);}controls.update();renderer.render(scene,camera);}
+  function orbitView(){controls.minDistance=2;camera.position.set(3,3.6,4.2);controls.target.set(0,.1,0);}
+  return {render,updateObjects,toggleHeat(){heatVisible=!heatVisible;heat.visible=heatVisible;return heatVisible;},togglePilot(){pilotView=!pilotView;follow=false;controls.enabled=!pilotView;controls.minDistance=pilotView?.1:2;if(!pilotView)orbitView();return pilotView;},toggleCamera(){pilotView=false;controls.minDistance=2;follow=!follow;controls.enabled=!follow;if(!follow)orbitView();return follow;},addTrail(p){trailPoints.push(new THREE.Vector3(p.x,.04,p.z));if(trailPoints.length>3000)trailPoints.shift();trailGeometry.setFromPoints(trailPoints);},clearTrail(){trailPoints.length=0;trailGeometry.setFromPoints([]);},state:()=>({objects:objectMeshes.size,heatVisible,follow,pilotView,pilot:pilot.state()})};
 }

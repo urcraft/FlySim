@@ -1,0 +1,147 @@
+{
+  "checks": [
+    "full anatomical model renders",
+    "neural commands produce physical displacement",
+    "altitude held",
+    "scent heatmap toggles",
+    "pause freezes simulation",
+    "add object",
+    "edit intensity, range and position",
+    "mute selected source",
+    "delete object",
+    "scene round trip",
+    "follow camera toggles",
+    "pilot camera and lever IK render",
+    "pilot holds its pose while paused",
+    "pilot controls fit narrow layout",
+    "follow camera exits pilot camera",
+    "anatomical slicing",
+    "disconnected brain remains active without movement",
+    "disconnected pilot shows intent with open clutch",
+    "synaptic ablation retains sensory activity but no motion",
+    "ablated pilot levers are neutral",
+    "reset during active worker invalidates old generation",
+    "telemetry export contains signals and events",
+    "mobile layout has no horizontal overflow",
+    "no uncaught browser errors",
+    "settings changed during loading synchronize worker generation",
+    "asset failures are visible and prevent simulation"
+  ],
+  "errors": [],
+  "state": {
+    "ready": true,
+    "running": false,
+    "pending": false,
+    "generation": 5,
+    "pose": {
+      "x": 0.011268157076624418,
+      "z": -0.0007008962528612212,
+      "y": 0.65,
+      "yaw": 0.1268777482438511,
+      "vx": 0.08492060290345618,
+      "vz": -0.00736902873389715,
+      "turn": 0.49808439711976377,
+      "time": 0.4,
+      "distance": 0.011292129208709221
+    },
+    "command": {
+      "forward": 0.204,
+      "turn": 0.643383810711847
+    },
+    "connected": true,
+    "cut": false,
+    "seed": 23,
+    "objects": [
+      {
+        "id": "banana-1",
+        "kind": "banana",
+        "name": "Banana 01",
+        "x": 0.8,
+        "z": -0.6,
+        "intensity": 1,
+        "range": 1.25,
+        "enabled": true
+      },
+      {
+        "id": "block-1",
+        "kind": "block",
+        "name": "Block 01",
+        "x": -1.1,
+        "z": 0.7,
+        "intensity": 0,
+        "range": 1.25,
+        "enabled": false
+      },
+      {
+        "id": "apple-09e7398b-5d57-4edc-ab59-0f318ed1db0d",
+        "kind": "apple",
+        "name": "Apple 03",
+        "x": -1.5,
+        "z": 0.7936678638491527,
+        "intensity": 1.5,
+        "range": 2,
+        "enabled": false
+      }
+    ],
+    "samples": 4,
+    "brain": {
+      "neurons": 139255,
+      "active": 32718,
+      "frames": 401,
+      "sequence": 48,
+      "cut": 0.41259599685668946,
+      "meshVertices": 48995
+    },
+    "arena": {
+      "objects": 3,
+      "heatVisible": true,
+      "follow": false,
+      "pilotView": false,
+      "pilot": {
+        "forward": 0.85,
+        "turn": 0.919119729588353,
+        "engaged": true,
+        "contactError": 6.938893903907228e-18
+      }
+    },
+    "stimulus": {
+      "olfactory_left": 0.30960314196245814,
+      "olfactory_right": 0.09342719381052622,
+      "visual_left": 0.29250000000000004,
+      "visual_right": 0.29250000000000004,
+      "mechanosensory_left": 0,
+      "mechanosensory_right": 0
+    },
+    "vision": {
+      "mode": "constant",
+      "avoidance": false,
+      "hold": false
+    },
+    "visualResponse": {
+      "left": 0.18571428571428572,
+      "right": 0.1575
+    },
+    "avoidance": {
+      "enabled": false,
+      "risk": 1,
+      "left": 0.13746697228144988,
+      "right": 0.1233225,
+      "direction": 0,
+      "baseCommand": {
+        "forward": 0.204,
+        "turn": 0.643383810711847
+      }
+    },
+    "retina": null,
+    "clearance": null,
+    "overlap": false,
+    "odor": {
+      "active": false,
+      "ready": false,
+      "busy": false,
+      "trialCount": 0,
+      "summary": null,
+      "requestId": 0
+    }
+  }
+}

@@ -1,5 +1,9 @@
 # Validation results
 
+## Cockpit pilot presentation (2026-09-16)
+
+The original procedural cockpit fly is a display of accepted speed/yaw commands. All 18 unit/full-graph tests pass, including constant-length foreleg IK at command extrema and independent connection/hold gating. The expanded navigation browser suite passes 26 checks, including pilot camera transitions, pause, disconnected intent, ablated neutral levers and narrow layout. Separate browser checks confirm visual hold disengages the clutch and odor mode parks the pilot. Production build passes with the existing chunk-size advisory. Desktop and narrow screenshots were visually inspected: [desktop](validation/pilot-desktop.png), [narrow](validation/pilot-mobile.png), [browser results](validation/pilot-browser.json). These checks validate presentation and software behavior, not biological limb control. The neural engine and flight dynamics are unchanged.
+
 Validated locally on Windows with Node.js 24.12.0, Three.js 0.164.1, Vite 8.2.2, and Chromium through Playwright. These are independently executed software checks for this application, not upstream results or biological validation.
 
 **Odor extension:** four additional unit/full-graph tests bring the suite to 11 passing tests. The new 13-check odor browser suite matches the offline 148-trial benchmark exactly. See [ODOR_EXPERIMENT.md](ODOR_EXPERIMENT.md) for the new protocol, control results, and evidence. The table and approach pilot below record the original navigation validation.

@@ -27,6 +27,8 @@ The browser loads roughly 17 MB of model, anatomy, and application assets before
 
 ## Use the lab
 
+- **Pilot camera** shows an original procedural fly in an open cockpit. Its front legs follow speed and steering levers with two-link inverse kinematics; folded wings and four bracing legs complete the illustration. Lever positions display the accepted neural command before connection/hold gating. The amber, separated clutch indicates disconnected or hover-hold controls; odor mode parks the levers. This is an enlarged visual explanation, not simulated limb control or biomechanics. Camera and pilot animation do not feed back into neural inputs or drone dynamics.
+
 - The drone starts hovering at 0.65 m with one banana scent source and one unscented block. Neural simulation starts after both brain and anatomy are ready.
 - Add a banana, apple, block, or dark visual post. Select an object in the scene or list; drag it on the floor or edit X/Z. Orbit the view by dragging empty space, zoom with the wheel, or switch to the follow camera.
 - Each object has independently adjustable intensity (0–2), exponential decay range (0.25–4 m), and an emission toggle. Up to 50 sources are supported. The source appearance does not select a distinct odor identity.
