@@ -1,6 +1,6 @@
 # Resume FlySim
 
-Updated 2026-09-16. Read [AGENTS.md](AGENTS.md) for project constraints and commit policy, then this note for session context.
+Updated 2026-09-18. Read [AGENTS.md](AGENTS.md) for project constraints and commit policy, then this note for session context.
 
 ## Current delivery
 
@@ -12,7 +12,11 @@ The standalone repository is on `master`. Completed application stages:
 - `eb49756`: original procedural cockpit fly, command levers, foreleg IK and pilot camera.
 - `4c04599`: redesigned fly anatomy and cockpit integrated into the drone hull.
 
-The latest request was to preserve context for a new chat. No implementation task is currently outstanding or newly approved. The next stage needs to follow the user's next request; research candidates below are not automatic commitments.
+The latest request integrates the current simulator into urcraft/au-herning-interior. The AU Herning atrium is now the default rendering environment; the open arena remains selectable. The integration preserves the graph, encoder, decoder, dynamics and 6 × 6 m source-placement bounds. No wall sensing, scent occlusion or collisions were introduced. Source revision, adaptations, original hashes and separate source-license status are recorded in [SOURCE.md](src/environments/au-herning/SOURCE.md).
+
+Use Building overview / Flight view, Ceiling, Follow camera and Pilot camera to inspect the building. Scene exports include a validated optional environment field; old scenes retain the selected environment. Environment switching does not reset or advance simulation state. Building failures are visible and Open arena remains usable. The three upstream TypeScript modules were converted to local JavaScript; photo assets and comparison UI were omitted, as was the extra planar-reflection pass. No runtime network dependency was added.
+
+The requested integration is complete. Scientific research candidates below remain proposals, not automatic commitments.
 
 ## Visual design feedback to retain
 
@@ -26,10 +30,10 @@ Inspect the [latest cockpit preview](validation/pilot-redesign-close.png) before
 
 ## Verification and running locally
 
-- Latest revision: 18 unit/full-graph tests pass, 26 navigation browser checks pass, production build passes with the existing chunk-size advisory.
+- Latest integration: 18 unit/full-graph tests pass, 26 navigation browser checks and 15 environment browser checks pass against production preview, and the production build passes with the existing chunk-size advisory. All 8 scientific asset hashes still verify. See [environment checks](validation/herning-environment-browser.json) and [flight preview](validation/herning-flight.png).
 - Desktop, narrow and arena views were inspected. IK is checked at command extrema; browser checks cover pause, camera changes, disconnected intent and ablated neutral controls.
-- Latest browser evidence: [pilot-redesign-browser.json](validation/pilot-redesign-browser.json). Earlier standalone browser probes also checked visual hold and odor-mode parking; the full odor benchmark was not rerun for this visual revision.
-- At handoff, Vite is listening at `http://127.0.0.1:5173/`. Check the port before starting another server; the process may not survive a later restart. Use `npm run dev` if needed.
+- Earlier cockpit evidence: [pilot-redesign-browser.json](validation/pilot-redesign-browser.json). Earlier standalone browser probes also checked visual hold and odor-mode parking; the full odor benchmark was not rerun for this visual revision.
+- At handoff, Vite development is listening at `http://127.0.0.1:5173/` and production preview at `http://127.0.0.1:4173/`. Check the port before starting another server; the process may not survive a later restart. Use `npm run dev` if needed.
 - Browser validation used installed Chrome with `CHROMIUM_PATH` set to its local executable; see [AGENTS.md](AGENTS.md) for portable commands. No new dependencies were installed.
 
 ## Open agenda and scientific limits

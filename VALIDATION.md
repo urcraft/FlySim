@@ -1,5 +1,13 @@
 # Validation results
 
+## AU Herning environment integration (2026-09-18)
+
+The pinned procedural interior is display only. The original 18 unit/full-graph tests pass (scene validation now also covers the optional environment field). All 8 scientific asset hashes verify, and the production build passes with the existing chunk-size advisory. The neural engine, navigation scheduling, flight dynamics and sensory encoders are unchanged; navigation, odor and avoidance benchmark result files were not regenerated.
+
+Against production preview, 26 existing navigation browser checks and 15 new environment checks pass. New checks cover indoor cameras, overview/ceiling controls, open-arena switching, unchanged paused pose/commands/stimulus/objects/generation, environment scene round-trip, narrow layout, local-only requests and visible failed building loading with a working open-arena fallback. [Environment results](validation/herning-environment-browser.json), [navigation results](validation/herning-navigation-browser.json).
+
+Desktop and 390 px narrow layouts, flight framing, building overview and cockpit views were visually inspected. Retained evidence: [flight](validation/herning-flight.png), [overview](validation/herning-overview.png), [narrow](validation/herning-mobile.png), [pilot](validation/herning-pilot.png). Software WebGL checks are not a device performance benchmark. Architecture does not enter the controlled post-silhouette encoder or prevent penetration; these results establish presentation integration, not building-aware navigation.
+
 ## Cockpit pilot presentation (2026-09-16)
 
 The subsequent visual revision replaces the raised platform and overhead rails with an oval cockpit shell, dark footwell and integrated console. The original fly artwork now uses a tapered banded abdomen, faceted eyes, feathered antennae, bristles, swept veined wing membranes and tapered legs with outward-bending foreleg IK. The 18 tests and 26 browser checks pass; production build passes with the existing size advisory. Close-up, arena and narrow views were visually reviewed, including correction of hull/footwell intersection. Latest preview: [revised cockpit](validation/pilot-redesign-close.png). Previous delivery screenshots below are retained as historical evidence.

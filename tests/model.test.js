@@ -24,6 +24,8 @@ test('drone respects speed/yaw bounds, altitude hold and disconnect deceleration
 });
 test('scene validation round-trips and rejects malformed imports',()=>{
   const scene={version:1,seed:23,objects:initialObjects()};assert.deepEqual(validateScene(JSON.parse(JSON.stringify(scene))),scene);
+  for(const environment of ['open','herning'])assert.deepEqual(validateScene({...scene,environment}),{...scene,environment});
+  for(const environment of ['unknown',null,{},7])assert.throws(()=>validateScene({...scene,environment}));
   for(const value of [{...scene,seed:-1},{...scene,objects:[{...scene.objects[0],x:NaN}]},{...scene,objects:[scene.objects[0],scene.objects[0]]},{...scene,version:2}])assert.throws(()=>validateScene(value));
 });
 test('session rejects stale results, holds paused state and keeps one batch outstanding',()=>{

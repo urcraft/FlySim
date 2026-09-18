@@ -6,6 +6,8 @@ A browser-only scent-navigation experiment: a FlyWire-derived connectome supplie
 
 **Environment vision:** add dark posts and choose environment input to drive the neural visual populations from the drone’s view. A stationary inspection mode, blank/swapped controls, a 126-trial response assay, and optional engineered neural avoidance are available. The initial avoidance benchmark had no post overlaps but missed 4 of 15 source approaches; general obstacle navigation is not solved. This coarse two-field input does not establish biological looming detection. See [VISION_EXPERIMENT.md](VISION_EXPERIMENT.md).
 
+**AU Herning interior:** the flight lab now opens inside the supplied atrium reconstruction. Use **Environment** to return to the open arena, **Building overview / Flight view** to inspect the building, and **Ceiling** to reveal the interior. Follow and pilot cameras, object editing, scent field and reset work in both environments. Architecture is scenery: walls do not enter the neural sensory model, block scent or cause collisions. The existing 6 × 6 m source area and flight dynamics are retained. [Integration and source provenance](src/environments/au-herning/SOURCE.md).
+
 ## Run locally
 
 Requires Node.js 22.12+ and a modern browser with WebGL, Web Workers, and gzip DecompressionStream support. Node 24.12 was used for validation. All neural assets are bundled; npm installs the development dependencies. No Python, GPU account, external API, robot simulator, or backend is required.
@@ -83,8 +85,9 @@ The 6 × 6 m floor is a visual reference and source-placement area, not an invis
 - `src/brain-core.js`: upstream neural dynamics and decoder, with optional per-neuron olfactory input; `src/brain-worker.js`: navigation orchestration.
 - `src/session.js`: simulation state, single outstanding batch, generation handling, samples, and events.
 - `src/arena.js`, `src/brain-view.js`, `src/main.js`: scene, anatomy, and UI.
+- `src/environment.js`, `src/environments/au-herning/`: presentation-only interior adapter and pinned architectural source.
 
-Scene format version 1 contains `seed` and `objects`, plus optional validated `vision` settings (mode, avoidance, hold); every object contains `id`, `kind`, `name`, `x`, `z`, `intensity`, `range`, and `enabled`. Imports validate bounded numeric values and unique IDs and reject unknown versions. Exported telemetry retains the most recent 36,000 samples (one hour of simulation time); events are retained for the current reset session. No data is automatically uploaded or saved. `window.flyFlight.state()` exposes a read-only diagnostic snapshot.
+Scene format version 1 contains `seed` and `objects`, plus optional validated `vision` settings (mode, avoidance, hold) and `environment` (`herning` or `open`); every object contains `id`, `kind`, `name`, `x`, `z`, `intensity`, `range`, and `enabled`. New scene exports include the environment; older files without it retain the current environment. Camera/ceiling preferences are view settings and are not serialized. Imports validate bounded numeric values and unique IDs and reject unknown versions. Exported telemetry retains the most recent 36,000 samples (one hour of simulation time); events are retained for the current reset session. No data is automatically uploaded or saved. `window.flyFlight.state()` exposes a read-only diagnostic snapshot.
 
 ## Validation
 
@@ -100,13 +103,14 @@ Browser checks require a running Vite development or production-preview server a
 ```sh
 npx playwright install chromium
 npm run test:browser
+npm run test:environment-browser
 ```
 
 Set `FLY_FLIGHT_URL` to test a different address (for example production preview at http://127.0.0.1:4173). Set `CHROMIUM_PATH` to a specific Chromium executable if needed. Screenshots, downloaded scene/telemetry, and check results go to `test-results/`. Approach results go to `validation/approaches.json`. See [VALIDATION.md](VALIDATION.md) for measured results and their limits.
 
 ## Provenance and limitations
 
-Original application code is Apache-2.0, matching Microfly. The adapted files include the extended neural input interface and lightly adapted anatomical viewer. The workers, encoders, drone, session scheduling, UI, and tests are adapted or newly authored here. DoOR-derived odor profiles retain their separate CC BY-SA 4.0 license. Source licenses and attribution are preserved in LICENSE, NOTICE, and licenses/.
+Original application code is Apache-2.0, matching Microfly. The separately sourced AU Herning code has no explicit upstream license at the pinned revision and is not relicensed here; see its [source record](src/environments/au-herning/SOURCE.md). The adapted files include the extended neural input interface and lightly adapted anatomical viewer. The workers, encoders, drone, session scheduling, UI, and tests are adapted or newly authored here. DoOR-derived odor profiles retain their separate CC BY-SA 4.0 license. Source licenses and attribution are preserved in LICENSE, NOTICE, and licenses/.
 
 - Microfly: https://huggingface.co/spaces/lvwerra/microfly/tree/abbd56a178678c63b6380ad61985392e83fd4182
 - FlyBrain (MIT): https://github.com/snedea/flybrain/tree/9191824d17871b7851645782d53d23f213ddb938
