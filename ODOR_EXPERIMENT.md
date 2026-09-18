@@ -1,6 +1,6 @@
 # Odor discrimination experiment
 
-Select **02 · Odor discrimination** in the app. The drone resets into hover hold; the flight controller is paused and receives no odor-trial commands. The anatomical view displays the odor worker's actual spikes. Return to **01 · Scent navigation**, then Resume to fly again.
+Open **How it works & credits → Open stationary odor experiment** in the app (the `?experiment=odor` URL). The drone resets into hover hold; the flight controller is paused and receives no odor-trial commands. The anatomical view displays the odor worker's actual spikes. Use **Return to flight lab** under the same credits disclosure to start a fresh flight session. Save scene settings before leaving the flight page if you need to restore them.
 
 ## Inputs and data
 

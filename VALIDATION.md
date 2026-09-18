@@ -1,5 +1,11 @@
 # Validation results
 
+## Simulation-first UI cleanup (2026-09-18)
+
+The experiment tabs were removed and the flight viewport now receives about three quarters of the desktop workspace width. Scene editing, telemetry, reproducibility/files, and experimental vision remain available as collapsed disclosures; run controls and actionable notices remain visible. The stationary odor experiment is preserved at `?experiment=odor` and linked from the credits disclosure. The decisions and revisit criteria are recorded in [UI_DECISIONS.md](UI_DECISIONS.md).
+
+The production build passes with the existing chunk-size advisory. All 18 unit/full-graph tests, 33 navigation browser checks, 15 environment checks, 22 vision checks, and 13 odor checks pass against production preview. Desktop and 390 px layouts were visually inspected. Evidence: [desktop](validation/ui-cleanup-desktop.png), [narrow](validation/ui-cleanup-mobile.png), [navigation checks](validation/ui-cleanup-browser.json), [environment checks](validation/ui-cleanup-environment-browser.json), [vision checks](validation/ui-cleanup-vision-browser.json), and [odor checks](validation/ui-cleanup-odor-browser.json).
+
 ## AU Herning upstream refresh (2026-09-18)
 
 Updated the vendored environment from `b20891b` to `bb3e1b0`, including revised facade/floor geometry, pendant placement and the new procedural campus surroundings. Verified the previous original Git blob hashes and reproduced the existing local adaptations before replacement. The four current originals have SHA-256 records in [environment provenance](src/environments/au-herning/provenance.json). No neural, sensory, flight, camera or worker code changed.

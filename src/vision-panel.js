@@ -1,7 +1,7 @@
 import {VISION} from './vision-core.js';
 export function createVisionPanel({onChange,onTrial}) {
-  const panel=document.createElement('section');panel.id='vision-panel';panel.className='card';
-  panel.innerHTML=`<div class="card-title"><h2>Environment vision</h2><span>EXPERIMENTAL · TWO VISUAL FIELDS</span></div>
+  const panel=document.createElement('details');panel.id='vision-panel';panel.className='card';
+  panel.innerHTML=`<summary>Experimental vision <span>POST SILHOUETTES</span></summary><div class="tool-content">
     <div class="vision-layout"><div class="vision-controls">
       <label for="vision-mode">Visual input</label><select id="vision-mode"><option value="constant">Constant background · original baseline</option><option value="environment">Environment · post silhouettes</option><option value="blank">Blank visual field · control</option><option value="swapped">Swap left/right drive · control</option></select>
       <label><input id="vision-hold" type="checkbox"> Hold position for visual inspection</label>
@@ -10,8 +10,8 @@ export function createVisionPanel({onChange,onTrial}) {
       <button id="vision-trial">Load one-post trial</button>
     </div><div><canvas id="retina" width="48" height="12" role="img" aria-label="Drone visual field: left on the left, right on the right"></canvas><p class="card-note" id="vision-input">Constant background stimulation</p></div>
     <div class="vision-readouts"><div>Downstream left <strong id="vision-left">0.00%</strong></div><div>Downstream right <strong id="vision-right">0.00%</strong></div><div>Avoidance activation <strong id="vision-risk">0%</strong></div><div>Post clearance <strong id="vision-clearance">—</strong></div><p id="vision-status" role="status">Original scent navigation</p></div></div>
-    <p class="card-note">The drone samples dark posts against a blank background. Fruit, blocks, floor, and display overlays are outside this visual assay. Each half-field drives its existing sensory population uniformly. This is coarse engineered sensing; it does not reconstruct fly vision. Clearance measures a 0.12 m test radius and does not enforce collisions.</p>`;
-  document.querySelector('.workspace').after(panel);
+    <p class="card-note">The drone samples dark posts against a blank background. Fruit, blocks, floor, and display overlays are outside this visual assay. Each half-field drives its existing sensory population uniformly. This is coarse engineered sensing; it does not reconstruct fly vision. Clearance measures a 0.12 m test radius and does not enforce collisions.</p></div>`;
+  document.querySelector('.lower-grid').append(panel);
   const $=id=>document.getElementById(id),ctx=$('retina').getContext('2d');
   $('vision-mode').onchange=e=>onChange({mode:e.target.value,...(e.target.value==='constant'?{avoidance:false}:{})});
   $('vision-hold').onchange=e=>onChange({hold:e.target.checked});

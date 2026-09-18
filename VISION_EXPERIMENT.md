@@ -1,6 +1,6 @@
 # Environment vision and post assay
 
-The original navigation baseline remains the default. Select **Environment · post silhouettes** in the Environment vision panel, or **Load one-post trial** to inspect a stationary drone looking toward one post. Add and drag **Post** objects; their scent toggle does not affect visibility. Release **Hold position for visual inspection** to run the original scent decoder with environment-driven visual input. Enable **Engineered neural avoidance** to add the downstream visual readout described below. The preset uses a source at (2.5, 0), intensity 1 and range 4 m, and a post at (1, 0); the centered encounter deliberately exposes the current controller's limitations.
+The original navigation baseline remains the default. Select **Environment · post silhouettes** in the collapsed Experimental vision panel, or **Load one-post trial** to inspect a stationary drone looking toward one post. Add and drag **Post** objects; their scent toggle does not affect visibility. Release **Hold position for visual inspection** to run the original scent decoder with environment-driven visual input. Enable **Engineered neural avoidance** to add the downstream visual readout described below. The preset uses a source at (2.5, 0), intensity 1 and range 4 m, and a post at (1, 0); the centered encounter deliberately exposes the current controller's limitations.
 
 ## Sensory scene and mapping
 

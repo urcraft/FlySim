@@ -2,7 +2,7 @@
 
 A browser-only scent-navigation experiment: a FlyWire-derived connectome supplies the forward-speed and turning commands for a hovering drone in Three.js. A conventional controller holds altitude. Neural weights are fixed; this app does not train a fly to fly a drone.
 
-**New: odor discrimination.** Select **02 · Odor discrimination** to present measured ethyl acetate / ethyl butyrate profiles, inspect downstream activity, and run a 148-trial benchmark with intact, disabled, and shuffled synapses. The drone stays in hover hold. See [ODOR_EXPERIMENT.md](ODOR_EXPERIMENT.md) for protocol, data provenance, and results—including the strong shuffled-control performance.
+**Stationary odor discrimination.** Open **How it works & credits → Open stationary odor experiment** (`?experiment=odor`) to present measured ethyl acetate / ethyl butyrate profiles, inspect downstream activity, and run a 148-trial benchmark with intact, disabled, and shuffled synapses. The drone stays in hover hold. See [ODOR_EXPERIMENT.md](ODOR_EXPERIMENT.md) for protocol, data provenance, and results—including the strong shuffled-control performance.
 
 **Environment vision:** add dark posts and choose environment input to drive the neural visual populations from the drone’s view. A stationary inspection mode, blank/swapped controls, a 126-trial response assay, and optional engineered neural avoidance are available. The initial avoidance benchmark had no post overlaps but missed 4 of 15 source approaches; general obstacle navigation is not solved. This coarse two-field input does not establish biological looming detection. See [VISION_EXPERIMENT.md](VISION_EXPERIMENT.md).
 
@@ -28,6 +28,8 @@ npm run preview
 The browser loads roughly 17 MB of model, anatomy, and application assets before transport compression. Computation and rendering run locally. Slow devices run simulation time slower than wall time. The app makes no external runtime requests, uses no CDN, and has no analytics.
 
 ## Use the lab
+
+Flight gets most of the workspace. Expand **Scene objects**, **Signals & motion**, **Reproducibility & files**, or **Experimental vision** below it when needed. Pause, Reset and brain connection remain visible. The odor page starts a fresh session; save a scene before leaving to preserve its configuration. See [UI_DECISIONS.md](UI_DECISIONS.md) for the control review and revisit criteria.
 
 For the current development checkpoint and open agenda, see [HANDOFF.md](HANDOFF.md).
 

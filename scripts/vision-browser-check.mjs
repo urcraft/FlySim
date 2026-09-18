@@ -17,6 +17,7 @@ try{
   await page.goto(process.env.FLY_FLIGHT_URL||'http://127.0.0.1:4173/');
   await page.waitForFunction(()=>window.flyFlight?.state().ready,null,{timeout:60000});
   check('original visual baseline is default',(await state()).vision.mode==='constant');
+  await page.locator('#vision-panel > summary').click();await page.locator('#objects-tools > summary').click();await page.locator('#experiment-tools > summary').click();
   await page.locator('#vision-trial').click();await wait();
   let s=await state();check('trial creates one scent source and one scentless visible post',s.objects.length===2&&s.objects[1].kind==='post'&&!s.objects[1].enabled);
   check('stationary inspection records neural vision without displacement',s.pose.distance===0&&s.visualResponse.left>0&&s.visualResponse.right>0&&s.stimulus.visual_left>0);
@@ -34,7 +35,6 @@ try{
   const telemetry=page.waitForEvent('download');await page.locator('#export').click();await(await telemetry).saveAs('test-results/vision-telemetry.json');const data=JSON.parse(fs.readFileSync('test-results/vision-telemetry.json'));
   check('export includes sensor pose, visual settings, neural response and clearance',data.samples.length&&data.samples[0].sensorPose&&data.samples[0].visualResponse&&data.samples[0].vision.mode==='environment'&&Number.isFinite(data.samples[0].clearance));
   await page.screenshot({path:'test-results/vision-desktop.png',fullPage:true});await page.setViewportSize({width:390,height:844});check('narrow layout has no horizontal overflow',await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));await page.screenshot({path:'test-results/vision-mobile.png',fullPage:true});
-  await page.locator('#odor-mode').click();check('odor mode hides visual controls and holds navigation',!(await page.locator('#vision-panel').isVisible())&&!(await state()).running);await page.locator('#flight-mode').click();check('return from odor mode preserves vision settings',(await state()).vision.mode==='environment'&&await page.locator('#vision-panel').isVisible());
   await page.locator('#vision-hold').uncheck();await page.locator('#pause').click();await wait();check('release from inspection resumes scent-driven flight',(await state()).pose.distance>0);
   await page.locator('#vision-avoidance').check();await wait();s=await state();
   check('avoidance reads downstream activity to reduce speed and steer away',s.avoidance.enabled&&s.avoidance.risk>0&&s.command.forward<=s.avoidance.baseCommand.forward&&s.command.turn<0);

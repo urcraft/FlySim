@@ -37,6 +37,7 @@ try{
   await page.locator('#environment').selectOption('herning');
   await page.waitForFunction(()=>window.flyFlight.state().arena.environment.visible);
   check('environment and camera changes preserve simulation state',stable(await state())===before);
+  await page.locator('#experiment-tools > summary').click();
   const savedEvent=page.waitForEvent('download');await page.locator('#save').click();await(await savedEvent).saveAs('test-results/herning-scene.json');
   const saved=JSON.parse(fs.readFileSync('test-results/herning-scene.json','utf8'));
   check('scene saves the environment',saved.environment==='herning');

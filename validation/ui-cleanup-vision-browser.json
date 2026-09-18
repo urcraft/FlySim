@@ -1,0 +1,159 @@
+{
+  "checks": [
+    "original visual baseline is default",
+    "trial creates one scent source and one scentless visible post",
+    "stationary inspection records neural vision without displacement",
+    "moving a post changes retinal side and downstream firing",
+    "observer camera does not change input",
+    "swapped control reverses sensory and downstream sides",
+    "blank control removes downstream visual response",
+    "ablation leaves visible input but no downstream response",
+    "scene round trip retains vision settings and posts",
+    "export includes sensor pose, visual settings, neural response and clearance",
+    "narrow layout has no horizontal overflow",
+    "release from inspection resumes scent-driven flight",
+    "avoidance reads downstream activity to reduce speed and steer away",
+    "browser neural response matches exactly; flight replay agrees within 1e-12",
+    "blank visual control leaves the scent decoder command unchanged",
+    "disconnect zeros both scent and avoidance commands",
+    "cut synapses prevents visual avoidance and flight",
+    "export preserves base command and avoidance contribution",
+    "avoidance scene settings restore and clear old decoder state",
+    "avoidance controls fit narrow layout",
+    "invalid seed cannot silently change vision without resetting",
+    "no browser errors"
+  ],
+  "errors": [],
+  "state": {
+    "ready": true,
+    "running": false,
+    "pending": false,
+    "generation": 18,
+    "pose": {
+      "x": 0.001189003816382915,
+      "z": 0.000008626333345117634,
+      "y": 0.65,
+      "yaw": -0.01935181602316988,
+      "vx": 0.008917130195074542,
+      "vz": 0.00010166051722483218,
+      "turn": -0.12539548137224316,
+      "time": 0.30000000000000004,
+      "distance": 0.0011890406762733068
+    },
+    "command": {
+      "forward": 0.02147398674222719,
+      "turn": -0.2777169653456574
+    },
+    "connected": true,
+    "cut": false,
+    "seed": 23,
+    "objects": [
+      {
+        "id": "trial-source",
+        "kind": "banana",
+        "name": "Trial scent",
+        "x": 2.5,
+        "z": 0,
+        "intensity": 1,
+        "range": 4,
+        "enabled": true
+      },
+      {
+        "id": "trial-post",
+        "kind": "post",
+        "name": "Visual post",
+        "x": 1,
+        "z": -0.5,
+        "intensity": 0,
+        "range": 1.25,
+        "enabled": false
+      }
+    ],
+    "samples": 3,
+    "brain": {
+      "neurons": 139255,
+      "active": 15042,
+      "frames": 392,
+      "sequence": 193,
+      "cut": 2,
+      "meshVertices": 48995
+    },
+    "arena": {
+      "objects": 2,
+      "heatVisible": false,
+      "follow": false,
+      "pilotView": false,
+      "overviewView": false,
+      "cockpitInset": false,
+      "camera": {
+        "position": [
+          1.2,
+          2.5999999999999996,
+          -5.000000000000002
+        ],
+        "target": [
+          0,
+          0.4,
+          0
+        ]
+      },
+      "pilot": {
+        "forward": 0.08947494475927996,
+        "turn": -0.3967385219223677,
+        "engaged": true,
+        "contactError": 6.938893903907228e-18
+      },
+      "environment": {
+        "selection": "herning",
+        "status": "ready",
+        "error": null,
+        "ceiling": true,
+        "visible": true,
+        "offset": [
+          -0.4,
+          0,
+          -0.7
+        ]
+      }
+    },
+    "stimulus": {
+      "olfactory_left": 0.2567384601534831,
+      "olfactory_right": 0.2518095064407794,
+      "visual_left": 0.16666666666666666,
+      "visual_right": 0,
+      "mechanosensory_left": 0,
+      "mechanosensory_right": 0
+    },
+    "vision": {
+      "mode": "environment",
+      "avoidance": true,
+      "hold": false
+    },
+    "visualResponse": {
+      "left": 0.13155650319829423,
+      "right": 0
+    },
+    "avoidance": {
+      "enabled": true,
+      "risk": 0.46450807188547055,
+      "left": 0.08503113006396588,
+      "right": 0,
+      "direction": -1,
+      "baseCommand": {
+        "forward": 0.04010142004910744,
+        "turn": 0.08858898236095525
+      }
+    },
+    "retina": {
+      "left": 0.16666666666666666,
+      "right": 0,
+      "drive": {
+        "left": 0.16666666666666666,
+        "right": 0
+      }
+    },
+    "clearance": 0.8169744994873734,
+    "overlap": false,
+    "odor": null
+  }
+}

@@ -1,0 +1,146 @@
+{
+  "checks": [
+    "odor mode holds drone and hides flight controls",
+    "manual pulse records downstream chart",
+    "pulse does not move drone",
+    "mixture is an unscored probe",
+    "cancel rejects late trial messages",
+    "complete balanced benchmark",
+    "cut control remains at chance with ties",
+    "benchmark holds drone",
+    "browser matches offline benchmark",
+    "export includes all trials and provenance",
+    "odor mobile layout fits",
+    "return to flight lab restores controls",
+    "no browser exceptions"
+  ],
+  "errors": [],
+  "scores": [
+    {
+      "variant": "intact",
+      "concentration": 0.5,
+      "correct": 12,
+      "total": 12,
+      "accuracy": 1,
+      "ties": 0,
+      "confusion": {
+        "AA": 6,
+        "AB": 0,
+        "BA": 0,
+        "BB": 6
+      }
+    },
+    {
+      "variant": "intact",
+      "concentration": 1,
+      "correct": 12,
+      "total": 12,
+      "accuracy": 1,
+      "ties": 0,
+      "confusion": {
+        "AA": 6,
+        "AB": 0,
+        "BA": 0,
+        "BB": 6
+      }
+    },
+    {
+      "variant": "intact",
+      "concentration": 1.5,
+      "correct": 12,
+      "total": 12,
+      "accuracy": 1,
+      "ties": 0,
+      "confusion": {
+        "AA": 6,
+        "AB": 0,
+        "BA": 0,
+        "BB": 6
+      }
+    },
+    {
+      "variant": "cut",
+      "concentration": 0.5,
+      "correct": 6,
+      "total": 12,
+      "accuracy": 0.5,
+      "ties": 12,
+      "confusion": {
+        "AA": 6,
+        "AB": 0,
+        "BA": 6,
+        "BB": 0
+      }
+    },
+    {
+      "variant": "cut",
+      "concentration": 1,
+      "correct": 6,
+      "total": 12,
+      "accuracy": 0.5,
+      "ties": 12,
+      "confusion": {
+        "AA": 6,
+        "AB": 0,
+        "BA": 6,
+        "BB": 0
+      }
+    },
+    {
+      "variant": "cut",
+      "concentration": 1.5,
+      "correct": 6,
+      "total": 12,
+      "accuracy": 0.5,
+      "ties": 12,
+      "confusion": {
+        "AA": 6,
+        "AB": 0,
+        "BA": 6,
+        "BB": 0
+      }
+    },
+    {
+      "variant": "shuffled",
+      "concentration": 0.5,
+      "correct": 10,
+      "total": 12,
+      "accuracy": 0.8333333333333334,
+      "ties": 0,
+      "confusion": {
+        "AA": 4,
+        "AB": 2,
+        "BA": 0,
+        "BB": 6
+      }
+    },
+    {
+      "variant": "shuffled",
+      "concentration": 1,
+      "correct": 12,
+      "total": 12,
+      "accuracy": 1,
+      "ties": 0,
+      "confusion": {
+        "AA": 6,
+        "AB": 0,
+        "BA": 0,
+        "BB": 6
+      }
+    },
+    {
+      "variant": "shuffled",
+      "concentration": 1.5,
+      "correct": 12,
+      "total": 12,
+      "accuracy": 1,
+      "ties": 0,
+      "confusion": {
+        "AA": 6,
+        "AB": 0,
+        "BA": 0,
+        "BB": 6
+      }
+    }
+  ]
+}

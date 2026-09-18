@@ -2,6 +2,12 @@
 
 Updated 2026-09-18. Read [AGENTS.md](AGENTS.md) for project constraints and commit policy, then this note for session context.
 
+## UI cleanup
+
+The flight view now occupies about three quarters of desktop workspace width with a taller viewport and compact introduction. Experiment tabs are removed. Bottom controls are grouped into four collapsed disclosures; run controls and notices stay visible. The stationary odor experiment remains available via a secondary credits link (`?experiment=odor`), which starts a separate fresh page session. All keep/move/remove decisions and revisit criteria are recorded in [UI_DECISIONS.md](UI_DECISIONS.md).
+
+Validation passes: production build, all 18 unit/full-graph tests, 33 navigation browser checks, 15 environment checks, 22 vision checks, and 13 odor checks. Desktop and 390 px screenshots were inspected; retained evidence is linked from [VALIDATION.md](VALIDATION.md).
+
 ## Current delivery
 
 The standalone repository is on `master`. Completed application stages:

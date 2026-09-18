@@ -13,10 +13,15 @@ fs.mkdirSync('test-results',{recursive:true});
 try{
   await page.goto(process.env.FLY_FLIGHT_URL||'http://127.0.0.1:5173/');
   await page.waitForFunction(()=>window.flyFlight?.state().ready,null,{timeout:60000});await waitTime(1.5);
+  check('experiment tabs are removed',await page.locator('#flight-mode,#odor-mode,.mode-strip').count()===0);
+  check('inspection tools start collapsed',await page.locator('.lower-grid details[open]').count()===0);
+  check('flight view dominates desktop workspace',await page.evaluate(()=>{const a=document.querySelector('#arena').getBoundingClientRect(),w=document.querySelector('.workspace').getBoundingClientRect();return a.width>w.width*.70&&a.height>600;}));
   let s=await state();check('full anatomical model renders',s.brain.neurons===139255&&s.brain.frames>0&&s.brain.active>0);check('neural commands produce physical displacement',s.pose.distance>.05&&s.command.forward>0);check('altitude held',s.pose.y===.65);
   await page.locator('#heat').click();check('scent heatmap toggles',(await state()).arena.heatVisible);
   await page.screenshot({path:'test-results/desktop.png',fullPage:true});
   await stop();const frozen=(await state()).pose;await page.waitForTimeout(350);check('pause freezes simulation',JSON.stringify((await state()).pose)===JSON.stringify(frozen));
+  await page.locator('#objects-tools > summary').click();
+  await page.locator('#experiment-tools > summary').click();
   await page.locator('[data-add="apple"]').click();check('add object',(await state()).objects.length===3);
   await page.locator('#intensity').fill('1.5');await page.locator('#range').fill('2');await page.locator('#object-x').fill('-1.5');await page.locator('#object-x').dispatchEvent('change');
   s=await state();check('edit intensity, range and position',s.objects[2].intensity===1.5&&s.objects[2].range===2&&s.objects[2].x===-1.5);
@@ -25,7 +30,7 @@ try{
   await page.locator('#delete-object').click();check('delete object',(await state()).objects.length===2);
   await page.locator('#scene-file').setInputFiles('test-results/scene.json');await page.waitForFunction(()=>window.flyFlight.state().objects.length===3);check('scene round trip',JSON.stringify((await state()).objects)===JSON.stringify(saved.objects));
   await page.locator('#camera').click();check('follow camera toggles',(await state()).arena.follow);await page.locator('#camera').click();
-  await page.locator('#pilot-camera').click();await page.waitForTimeout(150);s=await state();check('pilot camera and lever IK render',s.arena.pilotView&&s.arena.pilot.contactError<1e-10);
+  await page.locator('#pilot-camera').click();await page.waitForFunction(()=>{const s=window.flyFlight.state();return (s.arena.camera.position[0]-s.pose.x)*Math.cos(s.pose.yaw)-(s.arena.camera.position[2]-s.pose.z)*Math.sin(s.pose.yaw)<-.5&&s.arena.camera.position[1]>s.pose.y;});s=await state();check('pilot camera and lever IK render',s.arena.pilotView&&s.arena.pilot.contactError<1e-10);
   check('pilot main camera sits behind and above the drone',(s.arena.camera.position[0]-s.pose.x)*Math.cos(s.pose.yaw)-(s.arena.camera.position[2]-s.pose.z)*Math.sin(s.pose.yaw)<-.5&&s.arena.camera.position[1]>s.pose.y);
   check('cockpit inset is visible in TPS mode',s.arena.cockpitInset&&await page.locator('.pilot-inset').isVisible());
   await page.locator('#arena').screenshot({path:'test-results/pilot-tps-desktop.png'});
@@ -44,10 +49,11 @@ try{
   const exportPromise=page.waitForEvent('download');await page.locator('#export').click();await(await exportPromise).saveAs('test-results/telemetry.json');const telemetry=JSON.parse(fs.readFileSync('test-results/telemetry.json'));check('telemetry export contains signals and events',telemetry.samples.length>0&&telemetry.events.length>0&&telemetry.samples[0].stimulus);
   await page.setViewportSize({width:390,height:844});await page.waitForTimeout(250);check('mobile layout has no horizontal overflow',await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));await page.screenshot({path:'test-results/mobile.png',fullPage:true});
   check('no uncaught browser errors',errors.length===0);
+  const finalState=await state();await page.close();
   // Exercise settings changed before a delayed worker initialization completes.
   const early=await browser.newPage();await early.route('**/brain/connectome.bin.gz',async route=>{await new Promise(resolve=>setTimeout(resolve,500));await route.continue();});
-  await early.goto(process.env.FLY_FLIGHT_URL||'http://127.0.0.1:5173/');await early.locator('#cut').check();await early.waitForFunction(()=>window.flyFlight?.state().ready&&window.flyFlight.state().pose.time>=.2,null,{timeout:60000});
+  await early.goto(process.env.FLY_FLIGHT_URL||'http://127.0.0.1:5173/',{waitUntil:'domcontentloaded'});await early.locator('#experiment-tools > summary').click();await early.locator('#cut').check();await early.waitForFunction(()=>window.flyFlight?.state().ready&&window.flyFlight.state().pose.time>=.2,null,{timeout:60000});
   const earlyState=await early.evaluate(()=>window.flyFlight.state());check('settings changed during loading synchronize worker generation',earlyState.cut&&earlyState.generation===1&&earlyState.command.forward===0);await early.close();
-  const broken=await browser.newPage();await broken.route('**/brain/connectome.bin.gz',route=>route.fulfill({status:404,body:'missing'}));await broken.goto(process.env.FLY_FLIGHT_URL||'http://127.0.0.1:5173/');await broken.waitForSelector('#loading.error');check('asset failures are visible and prevent simulation',await broken.locator('#pause').isDisabled());await broken.close();
-  fs.writeFileSync('test-results/browser.json',JSON.stringify({checks,errors,state:await state()},null,2));console.log(`Passed ${checks.length} browser checks.`);
-}catch(error){await page.screenshot({path:'test-results/failure.png',fullPage:true});fs.writeFileSync('test-results/browser.json',JSON.stringify({checks,errors,failure:error.message,state:await state().catch(()=>null)},null,2));throw error;}finally{await browser.close();}
+  const broken=await browser.newPage();await broken.route('**/brain/connectome.bin.gz',route=>route.fulfill({status:404,body:'missing'}));await broken.goto(process.env.FLY_FLIGHT_URL||'http://127.0.0.1:5173/',{waitUntil:'domcontentloaded'});await broken.waitForSelector('#loading.error');check('asset failures are visible and prevent simulation',await broken.locator('#pause').isDisabled());await broken.close();
+  fs.writeFileSync('test-results/browser.json',JSON.stringify({checks,errors,state:finalState},null,2));console.log(`Passed ${checks.length} browser checks.`);
+}catch(error){if(!page.isClosed())await page.screenshot({path:'test-results/failure.png',fullPage:true});fs.writeFileSync('test-results/browser.json',JSON.stringify({checks,errors,failure:error.message,state:page.isClosed()?null:await state().catch(()=>null)},null,2));throw error;}finally{await browser.close();}
