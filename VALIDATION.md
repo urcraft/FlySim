@@ -1,5 +1,13 @@
 # Validation results
 
+## Third-person pilot camera and cockpit inset (2026-09-18)
+
+Pilot camera now follows behind and above the drone, with the original cockpit angle in a live inset. Desktop and 390 px layouts were visually inspected; the narrow inset was moved up and reduced to keep the drone visible. Both camera passes use the same pose and command state. The inset renders in the existing WebGL context and reuses the main view's shadow map. This adds a second scene render while Pilot camera is active; no performance budget is claimed.
+
+Production build passes with the existing chunk-size advisory. The navigation browser suite passes all 30 checks, including behind/above camera placement, inset visibility and narrow bounds, and immediate hiding on camera exit. The 15 environment checks also pass. An initial concurrent browser run timed out opening its delayed-initialization page; the navigation suite was rerun alone. Neural-model tests and scientific experiments were not rerun because this stage changes presentation only.
+
+Evidence: [desktop](validation/pilot-tps-desktop.png), [narrow](validation/pilot-tps-mobile.png), [navigation checks](validation/pilot-tps-browser.json), [environment checks](validation/pilot-tps-environment-browser.json).
+
 ## AU Herning environment integration (2026-09-18)
 
 The pinned procedural interior is display only. The original 18 unit/full-graph tests pass (scene validation now also covers the optional environment field). All 8 scientific asset hashes verify, and the production build passes with the existing chunk-size advisory. The neural engine, navigation scheduling, flight dynamics and sensory encoders are unchanged; navigation, odor and avoidance benchmark result files were not regenerated.

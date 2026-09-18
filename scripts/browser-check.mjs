@@ -26,10 +26,14 @@ try{
   await page.locator('#scene-file').setInputFiles('test-results/scene.json');await page.waitForFunction(()=>window.flyFlight.state().objects.length===3);check('scene round trip',JSON.stringify((await state()).objects)===JSON.stringify(saved.objects));
   await page.locator('#camera').click();check('follow camera toggles',(await state()).arena.follow);await page.locator('#camera').click();
   await page.locator('#pilot-camera').click();await page.waitForTimeout(150);s=await state();check('pilot camera and lever IK render',s.arena.pilotView&&s.arena.pilot.contactError<1e-10);
+  check('pilot main camera sits behind and above the drone',(s.arena.camera.position[0]-s.pose.x)*Math.cos(s.pose.yaw)-(s.arena.camera.position[2]-s.pose.z)*Math.sin(s.pose.yaw)<-.5&&s.arena.camera.position[1]>s.pose.y);
+  check('cockpit inset is visible in TPS mode',s.arena.cockpitInset&&await page.locator('.pilot-inset').isVisible());
+  await page.locator('#arena').screenshot({path:'test-results/pilot-tps-desktop.png'});
   await page.screenshot({path:'test-results/pilot-desktop.png',fullPage:true});
   const pausedPilot=JSON.stringify(s.arena.pilot);await page.waitForTimeout(200);check('pilot holds its pose while paused',JSON.stringify((await state()).arena.pilot)===pausedPilot);
-  await page.setViewportSize({width:390,height:844});await page.waitForTimeout(150);check('pilot controls fit narrow layout',await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));await page.screenshot({path:'test-results/pilot-mobile.png',fullPage:true});await page.setViewportSize({width:1440,height:1150});
-  await page.locator('#camera').click();check('follow camera exits pilot camera',!(await state()).arena.pilotView);await page.locator('#camera').click();
+  await page.setViewportSize({width:390,height:844});await page.waitForTimeout(150);check('pilot controls fit narrow layout',await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));await page.screenshot({path:'test-results/pilot-mobile.png',fullPage:true});await page.locator('#arena').screenshot({path:'test-results/pilot-tps-mobile.png'});
+  check('inset fits inside the narrow arena',await page.evaluate(()=>{const a=document.querySelector('#arena').getBoundingClientRect(),b=document.querySelector('.pilot-inset').getBoundingClientRect();return b.left>=a.left&&b.right<=a.right&&b.top>=a.top&&b.bottom<=a.bottom;}));await page.setViewportSize({width:1440,height:1150});
+  await page.locator('#camera').click();check('follow camera exits pilot camera',!(await state()).arena.pilotView);await page.waitForTimeout(100);check('leaving TPS hides the inset',await page.locator('.pilot-inset').isHidden());await page.locator('#camera').click();
   const oldCut=(await state()).brain.cut;await page.locator('#slice').fill('40');check('anatomical slicing',(await state()).brain.cut!==oldCut);await page.locator('#slice').fill('100');
   await page.locator('#connected').uncheck();await page.locator('#reset').click();await page.locator('#pause').click();await waitTime(.5);s=await state();check('disconnected brain remains active without movement',s.brain.active>0&&s.pose.distance===0&&s.command.forward===0);
   await page.waitForTimeout(100);s=await state();check('disconnected pilot shows intent with open clutch',!s.arena.pilot.engaged&&s.arena.pilot.forward>0&&s.command.forward===0);

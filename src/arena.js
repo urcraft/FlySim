@@ -11,6 +11,10 @@ export function createArena(host,{onSelect,onMove}) {
   const scene=new THREE.Scene();scene.background=new THREE.Color('#e4e9df');scene.fog=new THREE.Fog('#e4e9df',12,24);
   const renderer=new THREE.WebGLRenderer({antialias:true});renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.25;host.prepend(renderer.domElement);
   const camera=new THREE.PerspectiveCamera(39,1,.05,50);camera.position.set(3,3.6,4.2);
+  const cockpitCamera=new THREE.PerspectiveCamera(39,1.5,.01,180);
+  const inset=document.createElement('div');inset.className='pilot-inset';inset.hidden=true;inset.setAttribute('role','img');inset.setAttribute('aria-label','Live cockpit close-up');
+  const insetLabel=document.createElement('span');insetLabel.textContent='COCKPIT · LIVE';inset.append(insetLabel);host.append(inset);
+  let insetWidth=0,insetHeight=0,insetBottom=80;
   const controls=new OrbitControls(camera,renderer.domElement);controls.target.set(0,.1,0);controls.maxPolarAngle=Math.PI*.47;controls.minDistance=2;controls.maxDistance=13;controls.enableDamping=true;controls.update();
   const hemi=new THREE.HemisphereLight(0xfaffed,0xa1b3a1,3);scene.add(hemi);
   const openArena=new THREE.Group();scene.add(openArena);
@@ -67,10 +71,37 @@ export function createArena(host,{onSelect,onMove}) {
   renderer.domElement.addEventListener('pointerdown',e=>{if(e.button!==0)return;ray(e);const hit=raycaster.intersectObjects(objectGroup.children,true)[0];if(hit){dragId=hit.object.userData.id;controls.enabled=false;renderer.domElement.setPointerCapture(e.pointerId);onSelect(dragId);}});
   renderer.domElement.addEventListener('pointermove',e=>{if(!dragId)return;ray(e);const point=new THREE.Vector3();if(raycaster.ray.intersectPlane(floor,point))onMove(dragId,clamp(point.x,-3,3),clamp(point.z,-3,3));});
   const stopDrag=()=>{dragId=null;controls.enabled=!follow&&!pilotView;};renderer.domElement.addEventListener('pointerup',stopDrag);renderer.domElement.addEventListener('pointercancel',stopDrag);
-  const resize=()=>{const w=host.clientWidth,h=host.clientHeight;renderer.setSize(w,h);camera.aspect=w/h;camera.updateProjectionMatrix();};new ResizeObserver(resize).observe(host);resize();
-  function render(pose,visualTime,pilotSignals){drone.position.set(pose.x,pose.y,pose.z);drone.rotation.y=pose.yaw;body.rotation.z=-Math.hypot(pose.vx,pose.vz)*.30;body.rotation.x=pose.turn*.08;pilot.update(pilotSignals);props.forEach((p,i)=>p.rotation.y=visualTime*85*(i%2?1:-1));shadowRing.position.set(pose.x,.026,pose.z);if(pilotView){body.updateWorldMatrix(true,false);camera.position.copy(body.localToWorld(new THREE.Vector3(.26,.22,.30).multiplyScalar(Math.max(1,1/camera.aspect))));controls.target.copy(body.localToWorld(new THREE.Vector3(0,.108,0)));}else if(follow){camera.position.set(pose.x-3*Math.cos(pose.yaw),2.7,pose.z+3*Math.sin(pose.yaw));controls.target.set(pose.x,.4,pose.z);}controls.update();renderer.render(scene,camera);}
+  const resize=()=>{const w=host.clientWidth,h=host.clientHeight;renderer.setSize(w,h);camera.aspect=w/h;camera.updateProjectionMatrix();insetWidth=w<500?132:Math.round(Math.min(240,w*.30));insetHeight=Math.round(insetWidth/1.5);insetBottom=w<500?h-106-insetHeight:80;inset.style.bottom=`${insetBottom}px`;inset.style.width=`${insetWidth}px`;inset.style.height=`${insetHeight}px`;cockpitCamera.aspect=insetWidth/insetHeight;cockpitCamera.updateProjectionMatrix();};new ResizeObserver(resize).observe(host);resize();
+  function syncPilotView(){inset.hidden=!pilotView;host.classList.toggle('pilot-view',pilotView);}
+  function render(pose,visualTime,pilotSignals){
+    drone.position.set(pose.x,pose.y,pose.z);drone.rotation.y=pose.yaw;
+    body.rotation.z=-Math.hypot(pose.vx,pose.vz)*.30;body.rotation.x=pose.turn*.08;
+    pilot.update(pilotSignals);props.forEach((p,i)=>p.rotation.y=visualTime*85*(i%2?1:-1));shadowRing.position.set(pose.x,.026,pose.z);
+    if(pilotView){
+      // Heading-relative third-person view; body banking does not roll the observer.
+      drone.updateWorldMatrix(true,false);
+      const widthScale=Math.max(1,1/camera.aspect);
+      camera.position.copy(drone.localToWorld(new THREE.Vector3(-1.25,.65,.45).multiplyScalar(widthScale)));
+      controls.target.copy(drone.localToWorld(new THREE.Vector3(.35,.12,0)));
+      camera.lookAt(controls.target);
+      // Preserve the original cockpit angle in the inset, using the same accepted pose.
+      body.updateWorldMatrix(true,false);
+      cockpitCamera.position.copy(body.localToWorld(new THREE.Vector3(.26,.22,.30)));
+      cockpitCamera.lookAt(body.localToWorld(new THREE.Vector3(0,.108,0)));
+    }else if(follow){
+      camera.position.set(pose.x-3*Math.cos(pose.yaw),2.7,pose.z+3*Math.sin(pose.yaw));controls.target.set(pose.x,.4,pose.z);camera.lookAt(controls.target);
+    }else controls.update();
+    renderer.setViewport(0,0,host.clientWidth,host.clientHeight);renderer.render(scene,camera);
+    if(pilotView){
+      // One WebGL context, two views. Reuse the main pass's shadow map.
+      renderer.setScissor(12,insetBottom,insetWidth,insetHeight);renderer.setViewport(12,insetBottom,insetWidth,insetHeight);renderer.setScissorTest(true);
+      renderer.shadowMap.autoUpdate=false;
+      renderer.render(scene,cockpitCamera);
+      renderer.shadowMap.autoUpdate=true;renderer.setScissorTest(false);renderer.setViewport(0,0,host.clientWidth,host.clientHeight);
+    }
+  }
   function orbitView(){overviewView=false;controls.minDistance=2;const interior=environment.state().selection==='herning';camera.fov=interior?58:39;camera.far=interior?180:50;camera.updateProjectionMatrix();controls.maxDistance=interior?70:13;camera.position.set(...(interior?[1.2,2.6,-5]:[3,3.6,4.2]));controls.target.set(0,.4,0);}
-  async function setEnvironment(value){const pending=environment.set(value);follow=false;pilotView=false;controls.enabled=true;orbitView();await pending;}
-  function overview(){overviewView=true;follow=false;pilotView=false;controls.enabled=true;controls.minDistance=2;camera.fov=50;camera.updateProjectionMatrix();camera.position.set(28,34,-28);controls.target.set(0,1,8);environment.setCeiling(false);}
-  return {render,updateObjects,setEnvironment,overview,setCeiling:environment.setCeiling,toggleHeat(){heatVisible=!heatVisible;heat.visible=heatVisible;return heatVisible;},togglePilot(){overviewView=false;camera.fov=39;camera.updateProjectionMatrix();pilotView=!pilotView;follow=false;controls.enabled=!pilotView;controls.minDistance=pilotView?.1:2;if(!pilotView)orbitView();return pilotView;},toggleCamera(){overviewView=false;camera.fov=39;camera.updateProjectionMatrix();pilotView=false;controls.minDistance=2;follow=!follow;controls.enabled=!follow;if(!follow)orbitView();return follow;},addTrail(p){trailPoints.push(new THREE.Vector3(p.x,.04,p.z));if(trailPoints.length>3000)trailPoints.shift();trailGeometry.setFromPoints(trailPoints);},clearTrail(){trailPoints.length=0;trailGeometry.setFromPoints([]);},state:()=>({objects:objectMeshes.size,heatVisible,follow,pilotView,overviewView,pilot:pilot.state(),environment:environment.state()})};
+  async function setEnvironment(value){const pending=environment.set(value);follow=false;pilotView=false;syncPilotView();controls.enabled=true;orbitView();await pending;}
+  function overview(){overviewView=true;follow=false;pilotView=false;syncPilotView();controls.enabled=true;controls.minDistance=2;camera.fov=50;camera.updateProjectionMatrix();camera.position.set(28,34,-28);controls.target.set(0,1,8);environment.setCeiling(false);}
+  return {render,updateObjects,setEnvironment,overview,setCeiling:environment.setCeiling,toggleHeat(){heatVisible=!heatVisible;heat.visible=heatVisible;return heatVisible;},togglePilot(){overviewView=false;camera.fov=pilotView?39:52;camera.updateProjectionMatrix();pilotView=!pilotView;syncPilotView();follow=false;controls.enabled=!pilotView;controls.minDistance=pilotView?.1:2;if(!pilotView)orbitView();return pilotView;},toggleCamera(){overviewView=false;camera.fov=39;camera.updateProjectionMatrix();pilotView=false;syncPilotView();controls.minDistance=2;follow=!follow;controls.enabled=!follow;if(!follow)orbitView();return follow;},addTrail(p){trailPoints.push(new THREE.Vector3(p.x,.04,p.z));if(trailPoints.length>3000)trailPoints.shift();trailGeometry.setFromPoints(trailPoints);},clearTrail(){trailPoints.length=0;trailGeometry.setFromPoints([]);},state:()=>({objects:objectMeshes.size,heatVisible,follow,pilotView,overviewView,cockpitInset:pilotView,camera:{position:camera.position.toArray(),target:controls.target.toArray()},pilot:pilot.state(),environment:environment.state()})};
 }

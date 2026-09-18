@@ -12,11 +12,11 @@ The standalone repository is on `master`. Completed application stages:
 - `eb49756`: original procedural cockpit fly, command levers, foreleg IK and pilot camera.
 - `4c04599`: redesigned fly anatomy and cockpit integrated into the drone hull.
 
-The latest request integrates the current simulator into urcraft/au-herning-interior. The AU Herning atrium is now the default rendering environment; the open arena remains selectable. The integration preserves the graph, encoder, decoder, dynamics and 6 × 6 m source-placement bounds. No wall sensing, scent occlusion or collisions were introduced. Source revision, adaptations, original hashes and separate source-license status are recorded in [SOURCE.md](src/environments/au-herning/SOURCE.md).
+The environment integration was committed as `6c1a78c`. The AU Herning atrium is now the default rendering environment; the open arena remains selectable. The integration preserves the graph, encoder, decoder, dynamics and 6 × 6 m source-placement bounds. No wall sensing, scent occlusion or collisions were introduced. Source revision, adaptations, original hashes and separate source-license status are recorded in [SOURCE.md](src/environments/au-herning/SOURCE.md).
 
 Use Building overview / Flight view, Ceiling, Follow camera and Pilot camera to inspect the building. Scene exports include a validated optional environment field; old scenes retain the selected environment. Environment switching does not reset or advance simulation state. Building failures are visible and Open arena remains usable. The three upstream TypeScript modules were converted to local JavaScript; photo assets and comparison UI were omitted, as was the extra planar-reflection pass. No runtime network dependency was added.
 
-The requested integration is complete. Scientific research candidates below remain proposals, not automatic commitments.
+The latest request changes Pilot camera to a third-person angle behind and above the drone, preserving the liked cockpit angle in a small live inset. This is implemented in one renderer with a second scissored camera pass, sharing the main pass shadow map. The main camera follows drone heading without inheriting body banking; the cockpit inset retains the original body-relative view. The inset shrinks and moves above the drone on narrow layouts, and hides immediately on leaving pilot mode. Neural and flight behavior are unchanged. Scientific research candidates below remain proposals, not automatic commitments.
 
 ## Visual design feedback to retain
 
@@ -26,9 +26,11 @@ The user rejected the initial fly as visually poor: stacked round forms, stick l
 
 Inspect the [latest cockpit preview](validation/pilot-redesign-close.png) before changing it. The older `pilot-desktop.png` and `pilot-mobile.png` show the rejected first version and remain historical evidence.
 
-`src/pilot.js` owns original geometry and two-link foreleg IK. `src/arena.js` mounts the cockpit and implements the close-up camera; `src/main.js` passes accepted neural commands and connection/hold flags. The left lever displays forward speed, the right displays yaw. Disconnection opens an amber clutch while neural intent may continue moving the levers. Hover hold also disengages it; odor mode centers the levers. These are illustrative display mappings with no control authority. The neural graph, sensory encoder and flight dynamics are unchanged.
+`src/pilot.js` owns original geometry and two-link foreleg IK. `src/arena.js` mounts the cockpit and implements the third-person pilot camera and cockpit inset; `src/main.js` passes accepted neural commands and connection/hold flags. The left lever displays forward speed, the right displays yaw. Disconnection opens an amber clutch while neural intent may continue moving the levers. Hover hold also disengages it; odor mode centers the levers. These are illustrative display mappings with no control authority. The neural graph, sensory encoder and flight dynamics are unchanged.
 
 ## Verification and running locally
+
+- Latest camera stage: third-person Pilot camera with cockpit inset, desktop/narrow screenshots in `validation/pilot-tps-*.png`, production build, 30 navigation browser checks and 15 environment browser checks pass. See [validation notes](VALIDATION.md) for the expanded navigation browser suite.
 
 - Latest integration: 18 unit/full-graph tests pass, 26 navigation browser checks and 15 environment browser checks pass against production preview, and the production build passes with the existing chunk-size advisory. All 8 scientific asset hashes still verify. See [environment checks](validation/herning-environment-browser.json) and [flight preview](validation/herning-flight.png).
 - Desktop, narrow and arena views were inspected. IK is checked at command extrema; browser checks cover pause, camera changes, disconnected intent and ablated neutral controls.
