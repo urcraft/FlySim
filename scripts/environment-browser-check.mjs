@@ -47,6 +47,8 @@ try{
   check('narrow layout has no overflow',await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
   await page.screenshot({path:'test-results/herning-mobile.png',fullPage:true});
   check('no external runtime requests',remote.length===0);check('no uncaught browser errors',errors.length===0);
+  // Release the successful WebGL scene before testing a separate failed import.
+  const finalState=await state();await page.close();
   // A new context avoids the successful import's module cache.
   const context=await browser.newContext();const broken=await context.newPage();
   await broken.route(/\/(src\/environments\/au-herning\/building\.js|assets\/building-[^/]+\.js)/,r=>r.abort());
@@ -57,6 +59,6 @@ try{
   await broken.waitForFunction(()=>window.flyFlight.state().ready&&window.flyFlight.state().pose.time>=.2);
   check('open arena remains usable after building failure',await broken.locator('#pause').isEnabled());
   await context.close();
-  fs.writeFileSync('test-results/environment-browser.json',JSON.stringify({checks,errors,remote,state:await state()},null,2));
+  fs.writeFileSync('test-results/environment-browser.json',JSON.stringify({checks,errors,remote,state:finalState},null,2));
   console.log(`Passed ${checks.length} environment browser checks.`);
 }finally{await browser.close();}

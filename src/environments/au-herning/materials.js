@@ -1,4 +1,4 @@
-// Adapted from urcraft/au-herning-interior b20891b2aea8aa03158e76cc7942398a2d394eb9.
+// Adapted from urcraft/au-herning-interior bb3e1b0384886438abda4dc2333131dcaa29f2e6.
 // See SOURCE.md for provenance and changes.
 import * as THREE from 'three';
 

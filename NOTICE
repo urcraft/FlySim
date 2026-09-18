@@ -29,7 +29,7 @@ The derived profile data remain CC BY-SA 4.0; license supplied separately.
 See ODOR_EXPERIMENT.md and public/odor/profiles.json for detailed provenance.
 
 AU Herning building geometry and procedural materials: urcraft/au-herning-interior,
-revision b20891b2aea8aa03158e76cc7942398a2d394eb9.
+revision bb3e1b0384886438abda4dc2333131dcaa29f2e6.
 https://github.com/urcraft/au-herning-interior
 This upstream revision supplies no explicit license; the copied/adapted source
 in src/environments/au-herning/ is not relicensed under Apache-2.0.

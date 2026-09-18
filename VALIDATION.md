@@ -1,5 +1,11 @@
 # Validation results
 
+## AU Herning upstream refresh (2026-09-18)
+
+Updated the vendored environment from `b20891b` to `bb3e1b0`, including revised facade/floor geometry, pendant placement and the new procedural campus surroundings. Verified the previous original Git blob hashes and reproduced the existing local adaptations before replacement. The four current originals have SHA-256 records in [environment provenance](src/environments/au-herning/provenance.json). No neural, sensory, flight, camera or worker code changed.
+
+Production build passes with the existing chunk-size advisory. The environment browser suite passes all 15 existing checks against production preview, including cameras/inset, switching without simulation changes, scene import/export, narrow layout, local-only requests and visible load-failure fallback. [Browser results](validation/herning-refresh-browser.json). The updated [overview](validation/herning-refresh-overview.png), [pilot](validation/herning-refresh-pilot.png) and [narrow layout](validation/herning-refresh-mobile.png) were visually inspected. The first run timed out opening the separate failed-import page while the successful WebGL scene was still active. The browser harness now closes that scene before the isolated failure check. Scientific benchmark results were not regenerated for this scenery refresh. The added trees increase rendered geometry; these checks do not establish a device performance budget.
+
 ## Third-person pilot camera and cockpit inset (2026-09-18)
 
 Pilot camera now follows behind and above the drone, with the original cockpit angle in a live inset. Desktop and 390 px layouts were visually inspected; the narrow inset was moved up and reduced to keep the drone visible. Both camera passes use the same pose and command state. The inset renders in the existing WebGL context and reuses the main view's shadow map. This adds a second scene render while Pilot camera is active; no performance budget is claimed.

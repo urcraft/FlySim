@@ -1,9 +1,10 @@
 {
   "repository": "https://github.com/urcraft/au-herning-interior",
-  "revision": "b20891b2aea8aa03158e76cc7942398a2d394eb9",
+  "revision": "bb3e1b0384886438abda4dc2333131dcaa29f2e6",
   "originalSha256": {
-    "src/config.ts": "cfb26a7e09ca5e94beb86b546a6a8938c038fa7958ef41c51e123d0fa6f9d20e",
+    "src/config.ts": "1bb2214838b147cc0ed4feb8762f1ef5937f18dff4f994cff715a0c7979862d0",
     "src/materials.ts": "23bb9095c90b03cc2dd23f4051f70e0d46b2e9c86a3fb2ec741e29344b68e368",
-    "src/building.ts": "553f48b10c86f2fcfffa7123ef53dadc67000c47d3f0f3d265d8894e3037ba29"
+    "src/building.ts": "58dc48dc1d575ddcaaad1f86552c4823280fc63f96cf8c94fb5acba54f573194",
+    "src/surroundings.ts": "80d0151dcf96c807924751a2e9f943a60521d935966aa523eeecfff41d702ea0"
   }
 }

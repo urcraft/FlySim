@@ -14,9 +14,13 @@ The standalone repository is on `master`. Completed application stages:
 
 The environment integration was committed as `6c1a78c`. The AU Herning atrium is now the default rendering environment; the open arena remains selectable. The integration preserves the graph, encoder, decoder, dynamics and 6 × 6 m source-placement bounds. No wall sensing, scent occlusion or collisions were introduced. Source revision, adaptations, original hashes and separate source-license status are recorded in [SOURCE.md](src/environments/au-herning/SOURCE.md).
 
-Use Building overview / Flight view, Ceiling, Follow camera and Pilot camera to inspect the building. Scene exports include a validated optional environment field; old scenes retain the selected environment. Environment switching does not reset or advance simulation state. Building failures are visible and Open arena remains usable. The three upstream TypeScript modules were converted to local JavaScript; photo assets and comparison UI were omitted, as was the extra planar-reflection pass. No runtime network dependency was added.
+Use Building overview / Flight view, Ceiling, Follow camera and Pilot camera to inspect the building. Scene exports include a validated optional environment field; old scenes retain the selected environment. Environment switching does not reset or advance simulation state. Building failures are visible and Open arena remains usable. The four upstream TypeScript modules were converted to local JavaScript; photo assets and comparison UI were omitted, as was the extra planar-reflection pass. No runtime network dependency was added.
 
 The latest request changes Pilot camera to a third-person angle behind and above the drone, preserving the liked cockpit angle in a small live inset. This is implemented in one renderer with a second scissored camera pass, sharing the main pass shadow map. The main camera follows drone heading without inheriting body banking; the cockpit inset retains the original body-relative view. The inset shrinks and moves above the drone on narrow layouts, and hides immediately on leaving pilot mode. Neural and flight behavior are unchanged. Scientific research candidates below remain proposals, not automatic commitments.
+
+## Latest environment refresh
+
+Upstream main was fetched and integrated at `bb3e1b0384886438abda4dc2333131dcaa29f2e6`: corrected side facade and pendant positions, plus campus paths, grass strips, road/parking context, lights and trees. Original Git blob hashes and local adaptations were verified before replacing the vendored modules. FlySim's lighting/placement adapter and the TPS/cockpit-inset cameras are unchanged. Production build and all 15 environment browser checks pass; updated overview, cockpit and narrow layouts were inspected. See [source record](src/environments/au-herning/SOURCE.md) and [refresh evidence](validation/herning-refresh-browser.json).
 
 ## Visual design feedback to retain
 
@@ -35,7 +39,7 @@ Inspect the [latest cockpit preview](validation/pilot-redesign-close.png) before
 - Latest integration: 18 unit/full-graph tests pass, 26 navigation browser checks and 15 environment browser checks pass against production preview, and the production build passes with the existing chunk-size advisory. All 8 scientific asset hashes still verify. See [environment checks](validation/herning-environment-browser.json) and [flight preview](validation/herning-flight.png).
 - Desktop, narrow and arena views were inspected. IK is checked at command extrema; browser checks cover pause, camera changes, disconnected intent and ablated neutral controls.
 - Earlier cockpit evidence: [pilot-redesign-browser.json](validation/pilot-redesign-browser.json). Earlier standalone browser probes also checked visual hold and odor-mode parking; the full odor benchmark was not rerun for this visual revision.
-- At handoff, Vite development is listening at `http://127.0.0.1:5173/` and production preview at `http://127.0.0.1:4173/`. Check the port before starting another server; the process may not survive a later restart. Use `npm run dev` if needed.
+- At handoff, production preview is listening at `http://127.0.0.1:4173/`; the development server is not running. Check the port before starting another server; the process may not survive a later restart. Use `npm run dev` if needed.
 - Browser validation used installed Chrome with `CHROMIUM_PATH` set to its local executable; see [AGENTS.md](AGENTS.md) for portable commands. No new dependencies were installed.
 
 ## Open agenda and scientific limits

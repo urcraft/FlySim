@@ -1,9 +1,9 @@
-// Adapted from urcraft/au-herning-interior b20891b2aea8aa03158e76cc7942398a2d394eb9.
+// Adapted from urcraft/au-herning-interior bb3e1b0384886438abda4dc2333131dcaa29f2e6.
 // See SOURCE.md for provenance and changes.
 import * as THREE from 'three';
-import {Reflector} from 'three/addons/objects/Reflector.js';
-import {fromPlan,                                              } from './config.js';
+import {fromPlan, facadePlan,                                              } from './config.js';
 import {createMaterials} from './materials.js';
+import {createSurroundings} from './surroundings.js';
 
 export function createBuilding(config               ) {
   const root=new THREE.Group();root.name='AU Herning';
@@ -165,16 +165,76 @@ export function createBuilding(config               ) {
   pwall([552,774],[746,774],0,config.ceilingHeight);
   pwall([552,706],[552,774],0,config.ceilingHeight);
   pwall([740,706],[746,706],0,config.ceilingHeight,.4);
-  openingWall([746,706],[746,766],1,'exterior');
-  openingWall([746,766],[949,683],3,'exterior');
-  pwall([949,683],[1044,643],0,config.ceilingHeight);
+  // Photo 10 and the reverse view in photo 14: this is an enclosed side
+  // facade, with a deep opaque spandrel and black-framed glazing on both levels.
+  // It is not the open upper gallery used behind the display wall.
+  const framedPane=(a       ,b       ,bottom       ,top       ,divisions       )=>{
+    const length=Math.hypot(b[0]-a[0],b[1]-a[1]);
+    const at=(t       )       =>[THREE.MathUtils.lerp(a[0],b[0],t),THREE.MathUtils.lerp(a[1],b[1],t)];
+    wall(a,b,bottom,top,.025,mats.glass).name='Side facade glass';
+    for(const y of [bottom,top-.055])wall(a,b,y,y+.055,.09,mats.steel);
+    for(let i=0;i<=divisions;i++){
+      wall(at(Math.max(0,i/divisions-.028/length)),at(Math.min(1,i/divisions+.028/length)),bottom,top,.09,mats.steel);
+    }
+    wall(a,b,top-.65,top-.605,.085,mats.steel);
+  };
+  const sideFacade=(pa       ,pb       ,divisions       )=>{
+    const a=fromPlan(pa),b=fromPlan(pb);
+    wall(a,b,0,.13,.26);
+    framedPane(a,b,.13,3.05,divisions);
+    wall(a,b,3.05,5.18,.28).name='Opaque side facade spandrel';
+    framedPane(a,b,5.18,7.85,divisions);
+    wall(a,b,7.85,8.35,.28);
+    framedPane(a,b,8.35,config.ceilingHeight,divisions);
+  };
+  // Actual plan returns: office side wall, recessed exterior glass, and the
+  // side of the spiral-stair enclosure. Earlier versions glazed these returns.
+  pwall(facadePlan.officeCorner,facadePlan.glassStart,0,config.ceilingHeight,.3).name='Solid office return beside display';
+  sideFacade(facadePlan.glassStart,facadePlan.glassEnd,3);
+  pwall(facadePlan.glassEnd,facadePlan.stairCorner,0,config.ceilingHeight,.3).name='Spiral stair enclosure return';
+  // Solid end bay beside the curtain wall. Form real apertures with white
+  // reveals, instead of leaving this whole area open or painting holes on it.
+  const endA=fromPlan(facadePlan.stairCorner),endB=fromPlan(facadePlan.stairEnd);
+  const endLength=Math.hypot(endB[0]-endA[0],endB[1]-endA[1]);
+  const endAt=(s       )       =>[THREE.MathUtils.lerp(endA[0],endB[0],s/endLength),THREE.MathUtils.lerp(endA[1],endB[1],s/endLength)];
+  const doorStart=fromPlan(facadePlan.stairDoorStart),doorEnd=fromPlan(facadePlan.stairDoorEnd);
+  const openingCentre=((doorStart[0]+doorEnd[0])/2-endA[0])*(endB[0]-endA[0])/endLength
+    +((doorStart[1]+doorEnd[1])/2-endA[1])*(endB[1]-endA[1])/endLength;
+  const doorWidth=Math.hypot(doorEnd[0]-doorStart[0],doorEnd[1]-doorStart[1]);
+  const piercedBand=(bottom       ,top       ,width       )=>{
+    wall(endA,endAt(openingCentre-width/2),bottom,top,.3);
+    wall(endAt(openingCentre+width/2),endB,bottom,top,.3);
+  };
+  piercedBand(0,2.45,doorWidth);
+  wall(endA,endB,2.45,5.2,.3);
+  piercedBand(5.2,6.65,1.2);
+  wall(endA,endB,6.65,config.ceilingHeight,.3);
+  // A shallow enclosed recess gives depth to the door and upper square opening;
+  // the adjoining room itself is outside the scope of the atrium reconstruction.
+  const endOut       =[-(endB[1]-endA[1])/endLength,(endB[0]-endA[0])/endLength];
+  const recess=(s       )       =>{const p=endAt(s);return[p[0]+endOut[0]*.55,p[1]+endOut[1]*.55];};
+  const recessMaterial=new THREE.MeshStandardMaterial({color:0x384139,roughness:1});
+  const revealMaterial=(mats.white                              ).clone();revealMaterial.side=THREE.DoubleSide;
+  for(const [bottom,top,width] of [[0,2.45,doorWidth],[5.2,6.65,1.2]]){
+    const l=openingCentre-width/2,r=openingCentre+width/2;
+    wall(recess(l),recess(r),bottom,top,.08,recessMaterial);
+    wall(endAt(l),recess(l),bottom,top,.08);
+    wall(endAt(r),recess(r),bottom,top,.08);
+    const outline=[endAt(l),endAt(r),recess(r),recess(l)];
+    for(const y of [bottom,top]){
+      const shape=new THREE.Shape(outline.map(([x,z])=>new THREE.Vector2(x,-z)));
+      const geometry=new THREE.ShapeGeometry(shape);geometry.rotateX(-Math.PI/2);
+      const cap=mesh(geometry,revealMaterial);cap.position.y=y;
+      cap.name=y===0?'Stair doorway threshold':'Opening horizontal reveal';
+    }
+  }
   const displayA=fromPlan([581,703]),displayB=fromPlan([687,703]);
   wall(displayA,displayB,2.5,4.9,.10,mats.dark,fixtures).name='Wall-mounted display';
   // Passage beside the auditorium, visible beyond the left gallery.
   openingWall([369,973],[552,901],2,'exterior');
 
   // Full-height curtain wall: three door bays, horizontal transoms, slim black mullions.
-  const ga=fromPlan([873,238]),gb=fromPlan([1044,643]);
+  const ga=fromPlan(facadePlan.curtainStart),gb=fromPlan(facadePlan.curtainEnd);
   const glerp=(t       )       =>[THREE.MathUtils.lerp(ga[0],gb[0],t),THREE.MathUtils.lerp(ga[1],gb[1],t)];
   const bays=12;
   wall(ga,gb,0,config.ceilingHeight,.018,mats.glass).name='Exterior curtain glazing';
@@ -195,6 +255,12 @@ export function createBuilding(config               ) {
   // Sparse permanent pendants, repeated independently from future furniture.
   const lampPositions         =[];
   for(const x of [-6.5,-2,4.5,8])for(const z of [-6,-1,4,9])lampPositions.push([x,z]);
+  // The regular grid placed a dome inside the stair landing railings.
+  // Shift the complete fixture (including its suspension) into the atrium,
+  // 1.3 m beyond the stair's outer plan edge, leaving ~0.8 m shade clearance.
+  lampPositions[3]=fromPlan([579,448]);
+  // Keep the last grid fixture in front of, rather than inside, the office block.
+  lampPositions[15]=fromPlan([616,680]);
   lampPositions.forEach(([x,z],i)=>{
     const y=2.65+(i%3)*.15,r=.34+(i%4)*.055;
     beam([x,y+r,z],[x,config.ceilingHeight,z],.006,mats.trim,pendants);
@@ -202,10 +268,6 @@ export function createBuilding(config               ) {
     const dome=mesh(g,mats.lamp,pendants,'Pendant dome');dome.position.set(x,y,z);
     const disk=mesh(new THREE.CircleGeometry(r*.96,28),new THREE.MeshBasicMaterial({color:0xffefc7,side:THREE.DoubleSide}),pendants);disk.rotation.x=Math.PI/2;disk.position.set(x,y+.003,z);
   });
-  // Simple exterior ground gives the glass a believable daylight background.
-  const outside=new THREE.Group();outside.name='Exterior context';root.add(outside);
-  box([90,.15,50],[0,-.17,-37],new THREE.MeshStandardMaterial({color:0x718768,roughness:1}),outside);
-  box([42,.06,3.2],[0,-.055,-13.15],new THREE.MeshStandardMaterial({color:0xa8aaa4,roughness:1}),outside);
-  box([70,.06,4],[0,-.06,-29],new THREE.MeshStandardMaterial({color:0xa0a29e,roughness:1}),outside);
+  const outside=createSurroundings();root.add(outside);
   return {root,architecture,fixtures,pendants,furniture,ceiling,outside,config};
 }

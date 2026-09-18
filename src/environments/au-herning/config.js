@@ -1,7 +1,21 @@
-// Adapted from urcraft/au-herning-interior b20891b2aea8aa03158e76cc7942398a2d394eb9.
+// Adapted from urcraft/au-herning-interior bb3e1b0384886438abda4dc2333131dcaa29f2e6.
 // See SOURCE.md for provenance and changes.
 
 
+
+// Traced from the 2025 PDF, page 1, at 1.5 px/pt. The side glass is
+// recessed behind the office and spiral-stair walls, not on their front line.
+export const facadePlan = {
+  curtainStart: [873,238]          ,
+  curtainEnd: [1039,628]          ,
+  officeCorner: [748,706]          ,
+  glassStart: [748,827]          ,
+  glassEnd: [932,753]          ,
+  stairCorner: [904,683]          ,
+  stairEnd: [1059,620]          ,
+  stairDoorStart: [950,664]          ,
+  stairDoorEnd: [977,653]          ,
+};
 
 // Coordinates sampled from the 2025 municipal plan, rendered at 1.5 px/pt.
 // 1:200 on an A3 PDF: 200 * 25.4 / 72 / 1000 / 1.5 metres per pixel.
@@ -32,6 +46,6 @@ export const buildingConfig                 = {
       fromPlan([577.5+142*c+47.5*r,364-56.5*c+118.5*r]))).flat(),
     fromPlan([435.5,420.5]),fromPlan([293.5,477]),fromPlan([393.5,833]),
   ],
-  footprint: [[150,452],[484,321],[554,321],[872,236],[1046,643],[950,683],[960,773],[749,861],[554,952],[371,977],[337,885],[210,883],[90,760],[90,624]],
+  footprint: [[150,452],[484,321],[554,321],[872,236],facadePlan.curtainEnd,facadePlan.stairCorner,facadePlan.glassEnd,facadePlan.glassStart,[749,861],[554,952],[371,977],[337,885],[210,883],[90,760],[90,624]],
   lowerStairCount: 11, upperStairCount: 13,
 };
