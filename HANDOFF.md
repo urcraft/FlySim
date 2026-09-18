@@ -8,6 +8,8 @@ The flight view now occupies about three quarters of desktop workspace width wit
 
 Validation passes: production build, all 18 unit/full-graph tests, 33 navigation browser checks, 15 environment checks, 22 vision checks, and 13 odor checks. Desktop and 390 px screenshots were inspected; retained evidence is linked from [VALIDATION.md](VALIDATION.md).
 
+The latest UI follow-up removes Building overview, keeps the live cockpit inset visible in orbit/follow/pilot views, and replaces the procedural banana with the `bananas_b` node from Alexander Shulha's locally bundled CC0 Poly Haven model. Scene behavior and the shared artificial scent channel are unchanged. See [UI decisions](UI_DECISIONS.md) and [banana provenance](public/models/banana/SOURCE.md).
+
 ## Current delivery
 
 The standalone repository is on `master`. Completed application stages:
@@ -20,9 +22,9 @@ The standalone repository is on `master`. Completed application stages:
 
 The environment integration was committed as `6c1a78c`. The AU Herning atrium is now the default rendering environment; the open arena remains selectable. The integration preserves the graph, encoder, decoder, dynamics and 6 × 6 m source-placement bounds. No wall sensing, scent occlusion or collisions were introduced. Source revision, adaptations, original hashes and separate source-license status are recorded in [SOURCE.md](src/environments/au-herning/SOURCE.md).
 
-Use Building overview / Flight view, Ceiling, Follow camera and Pilot camera to inspect the building. Scene exports include a validated optional environment field; old scenes retain the selected environment. Environment switching does not reset or advance simulation state. Building failures are visible and Open arena remains usable. The four upstream TypeScript modules were converted to local JavaScript; photo assets and comparison UI were omitted, as was the extra planar-reflection pass. No runtime network dependency was added.
+Use Ceiling, Follow camera and Pilot camera to inspect the building. Scene exports include a validated optional environment field; old scenes retain the selected environment. Environment switching does not reset or advance simulation state. Building failures are visible and Open arena remains usable. The four upstream TypeScript modules were converted to local JavaScript; photo assets and comparison UI were omitted, as was the extra planar-reflection pass. No runtime network dependency was added.
 
-The latest request changes Pilot camera to a third-person angle behind and above the drone, preserving the liked cockpit angle in a small live inset. This is implemented in one renderer with a second scissored camera pass, sharing the main pass shadow map. The main camera follows drone heading without inheriting body banking; the cockpit inset retains the original body-relative view. The inset shrinks and moves above the drone on narrow layouts, and hides immediately on leaving pilot mode. Neural and flight behavior are unchanged. Scientific research candidates below remain proposals, not automatic commitments.
+Pilot camera uses a third-person angle behind and above the drone, preserving the liked cockpit angle in a small live inset. This is implemented in one renderer with a second scissored camera pass, sharing the main pass shadow map. The main camera follows drone heading without inheriting body banking; the cockpit inset retains the original body-relative view. The inset shrinks and moves above the drone on narrow layouts and now remains live in every camera view. Neural and flight behavior are unchanged. Scientific research candidates below remain proposals, not automatic commitments.
 
 ## Latest environment refresh
 

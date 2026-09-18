@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
+import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 import {clamp,scentAt} from './model.js';
 import {VISION} from './vision-core.js';
 import {createPilot} from './pilot.js';
@@ -12,7 +13,7 @@ export function createArena(host,{onSelect,onMove}) {
   const renderer=new THREE.WebGLRenderer({antialias:true});renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.25;host.prepend(renderer.domElement);
   const camera=new THREE.PerspectiveCamera(39,1,.05,50);camera.position.set(3,3.6,4.2);
   const cockpitCamera=new THREE.PerspectiveCamera(39,1.5,.01,180);
-  const inset=document.createElement('div');inset.className='pilot-inset';inset.hidden=true;inset.setAttribute('role','img');inset.setAttribute('aria-label','Live cockpit close-up');
+  const inset=document.createElement('div');inset.className='pilot-inset';inset.setAttribute('role','img');inset.setAttribute('aria-label','Live cockpit close-up');
   const insetLabel=document.createElement('span');insetLabel.textContent='COCKPIT · LIVE';inset.append(insetLabel);host.append(inset);
   let insetWidth=0,insetHeight=0,insetBottom=80;
   const controls=new OrbitControls(camera,renderer.domElement);controls.target.set(0,.1,0);controls.maxPolarAngle=Math.PI*.47;controls.minDistance=2;controls.maxDistance=13;controls.enableDamping=true;controls.update();
@@ -43,7 +44,8 @@ export function createArena(host,{onSelect,onMove}) {
   mesh(new THREE.SphereGeometry(.018,16,12),dark,body,.105,-.037,0);
   const beam=mesh(new THREE.CylinderGeometry(.003,.003,.55,8),new THREE.MeshBasicMaterial({color:0x98a98a,transparent:true,opacity:.4}),drone,0,-.34,0);beam.castShadow=false;
   const shadowRing=mesh(new THREE.RingGeometry(.08,.09,32),new THREE.MeshBasicMaterial({color:0x728566,transparent:true,opacity:.6,side:THREE.DoubleSide}),scene,0,.026,0);shadowRing.rotation.x=-Math.PI/2;
-  const objectGroup=new THREE.Group();scene.add(objectGroup);const objectMeshes=new Map();let selected=null,objects=[],follow=false,heatVisible=false,pilotView=false,overviewView=false;
+  const objectGroup=new THREE.Group();scene.add(objectGroup);const objectMeshes=new Map();let selected=null,objects=[],follow=false,heatVisible=false,pilotView=false;
+  const bananaAsset=new GLTFLoader().loadAsync(new URL('models/banana/bananas.glb',location.href).href).then(gltf=>gltf.scene.getObjectByName('bananas_b')??gltf.scene.children[0]);
   const selector=mesh(new THREE.RingGeometry(.22,.235,64),new THREE.MeshBasicMaterial({color:0x668441,side:THREE.DoubleSide}),scene,0,.033,0);selector.rotation.x=-Math.PI/2;
   const heatCanvas=document.createElement('canvas');heatCanvas.width=heatCanvas.height=128;const ctx=heatCanvas.getContext('2d');const heatTexture=new THREE.CanvasTexture(heatCanvas);
   const heat=mesh(new THREE.PlaneGeometry(6,6),new THREE.MeshBasicMaterial({map:heatTexture,transparent:true,depthWrite:false}),scene,0,.028,0);heat.rotation.x=-Math.PI/2;heat.visible=false;heat.castShadow=false;
@@ -51,9 +53,16 @@ export function createArena(host,{onSelect,onMove}) {
   function createObject(o){
     const group=new THREE.Group();group.userData.id=o.id;
     if(o.kind==='banana'){
-      const path=new THREE.CatmullRomCurve3([new THREE.Vector3(-.14,.08,0),new THREE.Vector3(-.07,.04,0),new THREE.Vector3(.05,.065,0),new THREE.Vector3(.14,.15,0)]);
-      mesh(new THREE.TubeGeometry(path,24,.043,8,false),material('#e3c34f'),group);
-      const stem=mesh(new THREE.CylinderGeometry(.015,.02,.045,8),material('#716044'),group,.145,.168,0);stem.rotation.z=-.35;
+      bananaAsset.then(source=>{
+        if(!group.parent)return;
+        const fruit=source.clone(true);fruit.updateWorldMatrix(true,true);
+        const initial=new THREE.Box3().setFromObject(fruit),size=initial.getSize(new THREE.Vector3());fruit.scale.setScalar(.30/Math.max(size.x,size.z));fruit.updateWorldMatrix(true,true);
+        const bounds=new THREE.Box3().setFromObject(fruit),center=bounds.getCenter(new THREE.Vector3());fruit.position.set(-center.x,-bounds.min.y,-center.z);
+        fruit.rotation.y=.35;fruit.traverse(child=>{if(child.isMesh){child.castShadow=true;child.receiveShadow=true;child.userData.id=o.id;}});group.add(fruit);
+      }).catch(()=>{
+        const path=new THREE.CatmullRomCurve3([new THREE.Vector3(-.14,.08,0),new THREE.Vector3(-.07,.04,0),new THREE.Vector3(.05,.065,0),new THREE.Vector3(.14,.15,0)]);
+        mesh(new THREE.TubeGeometry(path,24,.043,8,false),material('#e3c34f'),group);
+      });
     }else if(o.kind==='apple'){
       const fruit=mesh(new THREE.SphereGeometry(.095,24,20),material('#b55039'),group,0,.1,0);fruit.scale.y=.92;
       mesh(new THREE.CylinderGeometry(.009,.013,.065,8),material('#60513c'),group,0,.20,0);
@@ -72,7 +81,7 @@ export function createArena(host,{onSelect,onMove}) {
   renderer.domElement.addEventListener('pointermove',e=>{if(!dragId)return;ray(e);const point=new THREE.Vector3();if(raycaster.ray.intersectPlane(floor,point))onMove(dragId,clamp(point.x,-3,3),clamp(point.z,-3,3));});
   const stopDrag=()=>{dragId=null;controls.enabled=!follow&&!pilotView;};renderer.domElement.addEventListener('pointerup',stopDrag);renderer.domElement.addEventListener('pointercancel',stopDrag);
   const resize=()=>{const w=host.clientWidth,h=host.clientHeight;renderer.setSize(w,h);camera.aspect=w/h;camera.updateProjectionMatrix();insetWidth=w<500?132:Math.round(Math.min(240,w*.30));insetHeight=Math.round(insetWidth/1.5);insetBottom=w<500?h-106-insetHeight:80;inset.style.bottom=`${insetBottom}px`;inset.style.width=`${insetWidth}px`;inset.style.height=`${insetHeight}px`;cockpitCamera.aspect=insetWidth/insetHeight;cockpitCamera.updateProjectionMatrix();};new ResizeObserver(resize).observe(host);resize();
-  function syncPilotView(){inset.hidden=!pilotView;host.classList.toggle('pilot-view',pilotView);}
+  function syncPilotView(){host.classList.toggle('pilot-view',pilotView);}
   function render(pose,visualTime,pilotSignals){
     drone.position.set(pose.x,pose.y,pose.z);drone.rotation.y=pose.yaw;
     body.rotation.z=-Math.hypot(pose.vx,pose.vz)*.30;body.rotation.x=pose.turn*.08;
@@ -84,24 +93,16 @@ export function createArena(host,{onSelect,onMove}) {
       camera.position.copy(drone.localToWorld(new THREE.Vector3(-1.25,.65,.45).multiplyScalar(widthScale)));
       controls.target.copy(drone.localToWorld(new THREE.Vector3(.35,.12,0)));
       camera.lookAt(controls.target);
-      // Preserve the original cockpit angle in the inset, using the same accepted pose.
-      body.updateWorldMatrix(true,false);
-      cockpitCamera.position.copy(body.localToWorld(new THREE.Vector3(.26,.22,.30)));
-      cockpitCamera.lookAt(body.localToWorld(new THREE.Vector3(0,.108,0)));
     }else if(follow){
       camera.position.set(pose.x-3*Math.cos(pose.yaw),2.7,pose.z+3*Math.sin(pose.yaw));controls.target.set(pose.x,.4,pose.z);camera.lookAt(controls.target);
     }else controls.update();
     renderer.setViewport(0,0,host.clientWidth,host.clientHeight);renderer.render(scene,camera);
-    if(pilotView){
-      // One WebGL context, two views. Reuse the main pass's shadow map.
-      renderer.setScissor(12,insetBottom,insetWidth,insetHeight);renderer.setViewport(12,insetBottom,insetWidth,insetHeight);renderer.setScissorTest(true);
-      renderer.shadowMap.autoUpdate=false;
-      renderer.render(scene,cockpitCamera);
-      renderer.shadowMap.autoUpdate=true;renderer.setScissorTest(false);renderer.setViewport(0,0,host.clientWidth,host.clientHeight);
-    }
+    // The live cockpit inset follows the same accepted pose in every observer view.
+    body.updateWorldMatrix(true,false);cockpitCamera.position.copy(body.localToWorld(new THREE.Vector3(.26,.22,.30)));cockpitCamera.lookAt(body.localToWorld(new THREE.Vector3(0,.108,0)));
+    renderer.setScissor(12,insetBottom,insetWidth,insetHeight);renderer.setViewport(12,insetBottom,insetWidth,insetHeight);renderer.setScissorTest(true);
+    renderer.shadowMap.autoUpdate=false;renderer.render(scene,cockpitCamera);renderer.shadowMap.autoUpdate=true;renderer.setScissorTest(false);renderer.setViewport(0,0,host.clientWidth,host.clientHeight);
   }
-  function orbitView(){overviewView=false;controls.minDistance=2;const interior=environment.state().selection==='herning';camera.fov=interior?58:39;camera.far=interior?180:50;camera.updateProjectionMatrix();controls.maxDistance=interior?70:13;camera.position.set(...(interior?[1.2,2.6,-5]:[3,3.6,4.2]));controls.target.set(0,.4,0);}
+  function orbitView(){controls.minDistance=2;const interior=environment.state().selection==='herning';camera.fov=interior?58:39;camera.far=interior?180:50;camera.updateProjectionMatrix();controls.maxDistance=interior?70:13;camera.position.set(...(interior?[1.2,2.6,-5]:[3,3.6,4.2]));controls.target.set(0,.4,0);}
   async function setEnvironment(value){const pending=environment.set(value);follow=false;pilotView=false;syncPilotView();controls.enabled=true;orbitView();await pending;}
-  function overview(){overviewView=true;follow=false;pilotView=false;syncPilotView();controls.enabled=true;controls.minDistance=2;camera.fov=50;camera.updateProjectionMatrix();camera.position.set(28,34,-28);controls.target.set(0,1,8);environment.setCeiling(false);}
-  return {render,updateObjects,setEnvironment,overview,setCeiling:environment.setCeiling,toggleHeat(){heatVisible=!heatVisible;heat.visible=heatVisible;return heatVisible;},togglePilot(){overviewView=false;camera.fov=pilotView?39:52;camera.updateProjectionMatrix();pilotView=!pilotView;syncPilotView();follow=false;controls.enabled=!pilotView;controls.minDistance=pilotView?.1:2;if(!pilotView)orbitView();return pilotView;},toggleCamera(){overviewView=false;camera.fov=39;camera.updateProjectionMatrix();pilotView=false;syncPilotView();controls.minDistance=2;follow=!follow;controls.enabled=!follow;if(!follow)orbitView();return follow;},addTrail(p){trailPoints.push(new THREE.Vector3(p.x,.04,p.z));if(trailPoints.length>3000)trailPoints.shift();trailGeometry.setFromPoints(trailPoints);},clearTrail(){trailPoints.length=0;trailGeometry.setFromPoints([]);},state:()=>({objects:objectMeshes.size,heatVisible,follow,pilotView,overviewView,cockpitInset:pilotView,camera:{position:camera.position.toArray(),target:controls.target.toArray()},pilot:pilot.state(),environment:environment.state()})};
+  return {render,updateObjects,setEnvironment,setCeiling:environment.setCeiling,toggleHeat(){heatVisible=!heatVisible;heat.visible=heatVisible;return heatVisible;},togglePilot(){camera.fov=pilotView?39:52;camera.updateProjectionMatrix();pilotView=!pilotView;syncPilotView();follow=false;controls.enabled=!pilotView;controls.minDistance=pilotView?.1:2;if(!pilotView)orbitView();return pilotView;},toggleCamera(){camera.fov=39;camera.updateProjectionMatrix();pilotView=false;syncPilotView();controls.minDistance=2;follow=!follow;controls.enabled=!follow;if(!follow)orbitView();return follow;},addTrail(p){trailPoints.push(new THREE.Vector3(p.x,.04,p.z));if(trailPoints.length>3000)trailPoints.shift();trailGeometry.setFromPoints(trailPoints);},clearTrail(){trailPoints.length=0;trailGeometry.setFromPoints([]);},state:()=>({objects:objectMeshes.size,realisticBanana:!!objectGroup.getObjectByName('bananas_b'),heatVisible,follow,pilotView,cockpitInset:true,camera:{position:camera.position.toArray(),target:controls.target.toArray()},pilot:pilot.state(),environment:environment.state()})};
 }

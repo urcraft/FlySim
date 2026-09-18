@@ -1,0 +1,176 @@
+{
+  "checks": [
+    "experiment tabs are removed",
+    "inspection tools start collapsed",
+    "flight view dominates desktop workspace",
+    "realistic banana asset renders",
+    "cockpit inset is visible in orbit view",
+    "full anatomical model renders",
+    "neural commands produce physical displacement",
+    "altitude held",
+    "scent heatmap toggles",
+    "pause freezes simulation",
+    "add object",
+    "edit intensity, range and position",
+    "mute selected source",
+    "delete object",
+    "scene round trip",
+    "follow camera toggles",
+    "cockpit inset remains visible in follow view",
+    "pilot camera and lever IK render",
+    "pilot main camera sits behind and above the drone",
+    "cockpit inset is visible in TPS mode",
+    "pilot holds its pose while paused",
+    "pilot controls fit narrow layout",
+    "inset fits inside the narrow arena",
+    "follow camera exits pilot camera",
+    "leaving TPS keeps the cockpit live",
+    "anatomical slicing",
+    "disconnected brain remains active without movement",
+    "disconnected pilot shows intent with open clutch",
+    "synaptic ablation retains sensory activity but no motion",
+    "ablated pilot levers are neutral",
+    "reset during active worker invalidates old generation",
+    "telemetry export contains signals and events",
+    "mobile layout has no horizontal overflow",
+    "no uncaught browser errors",
+    "settings changed during loading synchronize worker generation",
+    "asset failures are visible and prevent simulation"
+  ],
+  "errors": [],
+  "state": {
+    "ready": true,
+    "running": false,
+    "pending": false,
+    "generation": 5,
+    "pose": {
+      "x": 0.021620800450338897,
+      "z": -0.0018013777773901304,
+      "y": 0.65,
+      "yaw": 0.17850032789803616,
+      "vx": 0.11553535905878953,
+      "vz": -0.013775903880407496,
+      "turn": 0.5275513554472698,
+      "time": 0.5,
+      "distance": 0.021703533442255705
+    },
+    "command": {
+      "forward": 0.21075401825000376,
+      "turn": 0.5874648946998241
+    },
+    "connected": true,
+    "cut": false,
+    "seed": 23,
+    "objects": [
+      {
+        "id": "banana-1",
+        "kind": "banana",
+        "name": "Banana 01",
+        "x": 0.8,
+        "z": -0.6,
+        "intensity": 1,
+        "range": 1.25,
+        "enabled": true
+      },
+      {
+        "id": "block-1",
+        "kind": "block",
+        "name": "Block 01",
+        "x": -1.1,
+        "z": 0.7,
+        "intensity": 0,
+        "range": 1.25,
+        "enabled": false
+      },
+      {
+        "id": "apple-fbaa2c81-72e5-4ab5-881c-f01104b31080",
+        "kind": "apple",
+        "name": "Apple 03",
+        "x": -1.5,
+        "z": 0.7936678638491527,
+        "intensity": 1.5,
+        "range": 2,
+        "enabled": false
+      }
+    ],
+    "samples": 5,
+    "brain": {
+      "neurons": 139255,
+      "active": 29541,
+      "frames": 157,
+      "sequence": 56,
+      "cut": 0.41259599685668946,
+      "meshVertices": 48995
+    },
+    "arena": {
+      "objects": 3,
+      "realisticBanana": true,
+      "heatVisible": true,
+      "follow": false,
+      "pilotView": false,
+      "cockpitInset": true,
+      "camera": {
+        "position": [
+          1.2,
+          2.5999999999999996,
+          -5.000000000000002
+        ],
+        "target": [
+          0,
+          0.4,
+          0
+        ]
+      },
+      "pilot": {
+        "forward": 0.878141742708349,
+        "turn": 0.8392355638568916,
+        "engaged": true,
+        "contactError": 1.3877787807814457e-17
+      },
+      "environment": {
+        "selection": "herning",
+        "status": "ready",
+        "error": null,
+        "ceiling": true,
+        "visible": true,
+        "offset": [
+          -0.4,
+          0,
+          -0.7
+        ]
+      }
+    },
+    "stimulus": {
+      "olfactory_left": 0.30627812156815837,
+      "olfactory_right": 0.10226168753448937,
+      "visual_left": 0.29250000000000004,
+      "visual_right": 0.29250000000000004,
+      "mechanosensory_left": 0,
+      "mechanosensory_right": 0
+    },
+    "vision": {
+      "mode": "constant",
+      "avoidance": false,
+      "hold": false
+    },
+    "visualResponse": {
+      "left": 0.17484008528784648,
+      "right": 0.1725
+    },
+    "avoidance": {
+      "enabled": false,
+      "risk": 1,
+      "left": 0.14867890618336888,
+      "right": 0.13807575,
+      "direction": 0,
+      "baseCommand": {
+        "forward": 0.21075401825000376,
+        "turn": 0.5874648946998241
+      }
+    },
+    "retina": null,
+    "clearance": null,
+    "overlap": false,
+    "odor": null
+  }
+}

@@ -19,6 +19,14 @@ The user requested removal of the experiment tabs, more space for the simulation
 | Notices/errors | Keep outside collapsed panels so invalid imports, seed errors and hidden-page pause notices remain visible. | Never hide actionable errors behind a disclosure. |
 | Brain slice/reset, counts and legend | Retain with the smaller anatomy view; they explain the visualization and firing counts. | A separate expanded anatomy view is added. |
 
+## Follow-up decisions — 2026-09-18
+
+| UI element | Decision and reason | Revisit when |
+| --- | --- | --- |
+| Building overview | Remove the control and special camera state. The primary task is flight inside the arena, and the wide overview displaced that focus. Environment selection and ceiling visibility remain available. | Architectural inspection becomes a primary workflow. |
+| Cockpit live inset | Show it in orbit, follow, and pilot views. It continuously exposes the accepted command and clutch state while the observer changes camera. | A user-selectable hide control is needed for very small displays or measured rendering cost. |
+| Banana representation | Replace the procedural tube with the locally bundled `bananas_b` node from Alexander Shulha's CC0 Poly Haven asset. Preserve the procedural marker only as a load-failure fallback. Rendering provenance is in `public/models/banana/SOURCE.md`; scent semantics remain unchanged. | Asset size or rendering cost becomes material, or a lighter licensed scan is selected. |
+
 Native details/summary disclosures support keyboard operation and start closed. Opening a panel does not pause or reset the simulation. Settings remain effective when a panel is closed; the visible run status still indicates hover hold. No scientific capability was deleted merely to simplify the default layout. Odor sources, benchmarks, negative/null results and provenance remain in the repository.
 
 ## Restoration map

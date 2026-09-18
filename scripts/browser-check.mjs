@@ -12,10 +12,12 @@ const stop=async()=>{const s=await state();if(s.running)await page.locator('#pau
 fs.mkdirSync('test-results',{recursive:true});
 try{
   await page.goto(process.env.FLY_FLIGHT_URL||'http://127.0.0.1:5173/');
-  await page.waitForFunction(()=>window.flyFlight?.state().ready,null,{timeout:60000});await waitTime(1.5);
+  await page.waitForFunction(()=>window.flyFlight?.state().ready&&window.flyFlight.state().arena.realisticBanana,null,{timeout:60000});await waitTime(1.5);
   check('experiment tabs are removed',await page.locator('#flight-mode,#odor-mode,.mode-strip').count()===0);
   check('inspection tools start collapsed',await page.locator('.lower-grid details[open]').count()===0);
   check('flight view dominates desktop workspace',await page.evaluate(()=>{const a=document.querySelector('#arena').getBoundingClientRect(),w=document.querySelector('.workspace').getBoundingClientRect();return a.width>w.width*.70&&a.height>600;}));
+  check('realistic banana asset renders',(await state()).arena.realisticBanana);
+  check('cockpit inset is visible in orbit view',await page.locator('.pilot-inset').isVisible());
   let s=await state();check('full anatomical model renders',s.brain.neurons===139255&&s.brain.frames>0&&s.brain.active>0);check('neural commands produce physical displacement',s.pose.distance>.05&&s.command.forward>0);check('altitude held',s.pose.y===.65);
   await page.locator('#heat').click();check('scent heatmap toggles',(await state()).arena.heatVisible);
   await page.screenshot({path:'test-results/desktop.png',fullPage:true});
@@ -29,7 +31,7 @@ try{
   const savePromise=page.waitForEvent('download');await page.locator('#save').click();const save=await savePromise;await save.saveAs('test-results/scene.json');const saved=JSON.parse(fs.readFileSync('test-results/scene.json'));
   await page.locator('#delete-object').click();check('delete object',(await state()).objects.length===2);
   await page.locator('#scene-file').setInputFiles('test-results/scene.json');await page.waitForFunction(()=>window.flyFlight.state().objects.length===3);check('scene round trip',JSON.stringify((await state()).objects)===JSON.stringify(saved.objects));
-  await page.locator('#camera').click();check('follow camera toggles',(await state()).arena.follow);await page.locator('#camera').click();
+  await page.locator('#camera').click();check('follow camera toggles',(await state()).arena.follow);check('cockpit inset remains visible in follow view',await page.locator('.pilot-inset').isVisible());await page.locator('#camera').click();
   await page.locator('#pilot-camera').click();await page.waitForFunction(()=>{const s=window.flyFlight.state();return (s.arena.camera.position[0]-s.pose.x)*Math.cos(s.pose.yaw)-(s.arena.camera.position[2]-s.pose.z)*Math.sin(s.pose.yaw)<-.5&&s.arena.camera.position[1]>s.pose.y;});s=await state();check('pilot camera and lever IK render',s.arena.pilotView&&s.arena.pilot.contactError<1e-10);
   check('pilot main camera sits behind and above the drone',(s.arena.camera.position[0]-s.pose.x)*Math.cos(s.pose.yaw)-(s.arena.camera.position[2]-s.pose.z)*Math.sin(s.pose.yaw)<-.5&&s.arena.camera.position[1]>s.pose.y);
   check('cockpit inset is visible in TPS mode',s.arena.cockpitInset&&await page.locator('.pilot-inset').isVisible());
@@ -38,7 +40,7 @@ try{
   const pausedPilot=JSON.stringify(s.arena.pilot);await page.waitForTimeout(200);check('pilot holds its pose while paused',JSON.stringify((await state()).arena.pilot)===pausedPilot);
   await page.setViewportSize({width:390,height:844});await page.waitForTimeout(150);check('pilot controls fit narrow layout',await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));await page.screenshot({path:'test-results/pilot-mobile.png',fullPage:true});await page.locator('#arena').screenshot({path:'test-results/pilot-tps-mobile.png'});
   check('inset fits inside the narrow arena',await page.evaluate(()=>{const a=document.querySelector('#arena').getBoundingClientRect(),b=document.querySelector('.pilot-inset').getBoundingClientRect();return b.left>=a.left&&b.right<=a.right&&b.top>=a.top&&b.bottom<=a.bottom;}));await page.setViewportSize({width:1440,height:1150});
-  await page.locator('#camera').click();check('follow camera exits pilot camera',!(await state()).arena.pilotView);await page.waitForTimeout(100);check('leaving TPS hides the inset',await page.locator('.pilot-inset').isHidden());await page.locator('#camera').click();
+  await page.locator('#camera').click();check('follow camera exits pilot camera',!(await state()).arena.pilotView);await page.waitForTimeout(100);check('leaving TPS keeps the cockpit live',await page.locator('.pilot-inset').isVisible());await page.locator('#camera').click();
   const oldCut=(await state()).brain.cut;await page.locator('#slice').fill('40');check('anatomical slicing',(await state()).brain.cut!==oldCut);await page.locator('#slice').fill('100');
   await page.locator('#connected').uncheck();await page.locator('#reset').click();await page.locator('#pause').click();await waitTime(.5);s=await state();check('disconnected brain remains active without movement',s.brain.active>0&&s.pose.distance===0&&s.command.forward===0);
   await page.waitForTimeout(100);s=await state();check('disconnected pilot shows intent with open clutch',!s.arena.pilot.engaged&&s.arena.pilot.forward>0&&s.command.forward===0);

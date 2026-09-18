@@ -20,11 +20,7 @@ try{
   check('atrium is the default local environment',(await state()).arena.environment.selection==='herning');
   await page.screenshot({path:'test-results/herning-desktop.png',fullPage:true});
   await page.locator('#arena').screenshot({path:'test-results/herning-flight.png'});
-  await page.locator('#building-overview').click();
-  check('overview removes the ceiling',(await state()).arena.overviewView&&!(await state()).arena.environment.ceiling);
-  await page.waitForTimeout(200);await page.locator('#arena').screenshot({path:'test-results/herning-overview.png'});
-  await page.locator('#building-overview').click();
-  check('flight view returns from overview',!(await state()).arena.overviewView);
+  check('building overview control is removed',await page.locator('#building-overview').count()===0);
   await page.locator('#building-ceiling').check();
   await page.locator('#pilot-camera').click();
   check('pilot camera works indoors',(await state()).arena.pilotView);
@@ -33,7 +29,7 @@ try{
   await page.locator('#camera').click();
   await page.locator('#heat').click();check('scent field works indoors',(await state()).arena.heatVisible);
   await page.locator('#environment').selectOption('open');
-  check('open arena hides building and disables building controls',!(await state()).arena.environment.visible&&await page.locator('#building-overview').isDisabled());
+  check('open arena hides building and disables ceiling control',!(await state()).arena.environment.visible&&await page.locator('#building-ceiling').isDisabled());
   await page.locator('#environment').selectOption('herning');
   await page.waitForFunction(()=>window.flyFlight.state().arena.environment.visible);
   check('environment and camera changes preserve simulation state',stable(await state())===before);

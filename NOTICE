@@ -35,3 +35,9 @@ This upstream revision supplies no explicit license; the copied/adapted source
 in src/environments/au-herning/ is not relicensed under Apache-2.0.
 See src/environments/au-herning/SOURCE.md and its provenance.json for changes
 and original hashes. Source photographs and municipal plans are not included.
+
+Banana model: "Bananas" by Alexander Shulha, distributed by Poly Haven under
+CC0 1.0 Universal and bundled locally as public/models/banana/bananas.glb.
+https://polyhaven.com/a/bananas
+FlySim displays the single-fruit bananas_b node at scene scale; the model does
+not change object behavior or scent identity. See public/models/banana/SOURCE.md.

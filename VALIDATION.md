@@ -1,5 +1,11 @@
 # Validation results
 
+## Persistent cockpit and banana asset (2026-09-18)
+
+Building overview and its special camera state are removed. The scissored cockpit feed now renders in orbit, follow, and pilot views. Banana objects display the locally bundled `bananas_b` node from Alexander Shulha's CC0 Poly Haven model; object behavior and scent encoding are unchanged. The 2,475,492-byte GLB and its SHA-256 are recorded in [asset provenance](public/models/banana/SOURCE.md).
+
+The production build, all 18 unit/full-graph tests, 36 navigation browser checks, and 14 environment browser checks pass. Checks cover the realistic asset load, persistent cockpit visibility in all three views, removed overview control, local-only runtime requests, environment switching, import/export, and narrow layout. Desktop and 390 px layouts were visually inspected. Evidence: [desktop](validation/cockpit-banana-desktop.png), [narrow](validation/cockpit-banana-mobile.png), [navigation checks](validation/cockpit-banana-browser.json), and [environment checks](validation/cockpit-banana-environment-browser.json).
+
 ## Simulation-first UI cleanup (2026-09-18)
 
 The experiment tabs were removed and the flight viewport now receives about three quarters of the desktop workspace width. Scene editing, telemetry, reproducibility/files, and experimental vision remain available as collapsed disclosures; run controls and actionable notices remain visible. The stationary odor experiment is preserved at `?experiment=odor` and linked from the credits disclosure. The decisions and revisit criteria are recorded in [UI_DECISIONS.md](UI_DECISIONS.md).

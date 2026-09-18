@@ -70,8 +70,7 @@ pilotButton.onclick=()=>{const active=arena.togglePilot();pilotButton.setAttribu
 $('camera').onclick=()=>{$('camera').textContent=arena.toggleCamera()?'Orbit camera':'Follow camera';pilotButton.setAttribute('aria-pressed','false');pilotCaption.hidden=true;syncEnvironmentUI();};
 function syncEnvironmentUI(){
   const e=arena.state().environment,interior=e.selection==='herning';
-  $('building-overview').textContent=arena.state().overviewView?'Flight view':'Building overview';
-  $('environment').value=e.selection;$('building-overview').disabled=!interior||e.status!=='ready';$('building-ceiling').disabled=!interior||e.status!=='ready';$('building-ceiling').checked=e.ceiling;
+  $('environment').value=e.selection;$('building-ceiling').disabled=!interior||e.status!=='ready';$('building-ceiling').checked=e.ceiling;
   $('environment-label').textContent=e.visible?'AU HERNING':'OPEN ARENA';
   $('environment-status').textContent=e.status==='loading'?'Loading interior…':e.status==='error'?'Interior unavailable. Open arena remains available; reload to retry.':interior?'Local procedural building':'';
 }
@@ -80,7 +79,6 @@ async function selectEnvironment(value){
 }
 $('environment').onchange=e=>{selectEnvironment(e.target.value);session.record('environment-view');};
 $('building-ceiling').onchange=e=>arena.setCeiling(e.target.checked);
-$('building-overview').onclick=()=>{if(arena.state().overviewView){selectEnvironment(arena.state().environment.selection);return;}arena.overview();pilotButton.setAttribute('aria-pressed','false');pilotCaption.hidden=true;$('camera').textContent='Follow camera';syncEnvironmentUI();};
 selectEnvironment('herning');
 $('slice').oninput=e=>brainView?.slice(Number(e.target.value));$('brain-reset').onclick=()=>brainView?.resetView();
 for(const b of document.querySelectorAll('[data-add]'))b.onclick=()=>{if(session.objects.length>=50){$('notice').textContent='This scene supports up to 50 objects.';return;}const kind=b.dataset.add,id=`${kind}-${crypto.randomUUID()}`;const count=++objectSerial;const angle=count*2.4;session.objects.push({id,kind,name:`${kind[0].toUpperCase()+kind.slice(1)} ${String(count).padStart(2,'0')}`,x:Math.cos(angle),z:Math.sin(angle),intensity:['block','post'].includes(kind)?0:1,range:1.25,enabled:!['block','post'].includes(kind)});selected=id;session.record('add-object');refreshObjects();};
