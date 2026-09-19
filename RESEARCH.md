@@ -210,7 +210,7 @@ The initial cockpit was superseded by a tapered, banded fly with faceted eyes, b
 
 ## Implemented assisted cargo task
 
-The delivery task in [DELIVERY_EXPERIMENT.md](DELIVERY_EXPERIMENT.md) implements a two-leg scent protocol around a conventional pickup/placement controller. It is engineering evidence that the existing navigation loop can be composed with explicit task assistance, not evidence for neural gripping, goal representation, odor recognition, or route planning. The initial browser trial validates the complete state sequence at nearby coordinates. Broader layouts and neural approach success rates remain unevaluated.
+The delivery task in [DELIVERY_EXPERIMENT.md](DELIVERY_EXPERIMENT.md) originally implemented a two-leg scent protocol around a conventional pickup/placement controller. The follow-up replaces the unreliable box scent leg with explicitly labeled programmed transport and adds mesh-based suction contact and rim clearance. It is engineering evidence that the existing navigation loop can be composed with explicit task assistance, not evidence for neural gripping, goal representation, odor recognition, or route planning. The initial browser trial validated nearby coordinates; the follow-up tests a distant box. Neural pickup success across layouts and seeds remains unevaluated.
 
 ## Deferred engineering directions and revisit criteria
 

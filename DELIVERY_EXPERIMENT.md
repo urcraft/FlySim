@@ -1,26 +1,29 @@
 # Assisted cargo delivery
 
-The cargo task combines two neural scent-navigation legs with an explicitly conventional manipulation controller. It is a demonstration and measurement task, not evidence that the fixed fly graph understands cargo, destinations, gripping, or task goals.
+The cargo task combines neural scent approach with explicitly programmed pickup, transport, and placement. It is not evidence that the fixed fly graph understands cargo, destinations, suction, or task goals.
 
 ## Protocol
 
-Select a banana, apple, or block and start a delivery. The selected cargo becomes the sole artificial scent cue; other configured source settings remain stored but do not enter the encoder during the mission. The existing fixed connectome and decoder steer until the drone enters a 0.42 m cargo capture zone.
+Select a banana, apple, or block and start delivery. The selected cargo becomes the sole artificial scent cue. Its live intensity and range settings feed the encoder (zero-intensity objects receive a unit mission cue); other source settings remain stored. The fixed connectome and decoder navigate until the drone enters a 0.42 m capture zone. A neural approach that does not arrive within 120 simulation seconds stops with a visible failure.
 
-Programmed assistance then brakes and aligns over the cargo, lowers a three-finger claw, closes it, and retracts the cable. Once secured, the cargo cue is suppressed and the open glass box becomes the sole source of the same artificial scent identity. Neural steering resumes until the drone enters a 0.48 m box capture zone. Assistance aligns over the box, waits for the simplified load swing to settle, lowers, releases the cargo at the box center, and retracts the claw.
+Assistance aligns over a measured mesh surface point, lowers a swivel-mounted suction cup, and dwells for 1.2 simulation seconds to illustrate sealing. The apple contact is on its shoulder, away from the stem. The cup lip and surface normal come from downward mesh raycasts; banana contact searches for an upward-facing patch because its center can be empty space; pickup preserves the cargo pose without snapping it to a generic offset.
 
-The interface and exported telemetry identify whether `neural` or `assistance` has flight authority. The translucent dome marks the current mission cue; it is a visual indicator, not a plume boundary. A neural approach that does not reach its capture zone within 120 simulation seconds stops in a visible failed state. It does not silently switch to homing.
+Before horizontal transport, assistance retracts the cable to 0.045 m and raises the drone to 0.85 m, at 0.12 m/s. The cargo origin (below the fruit/block geometry) must clear the highest 0.275 m glass rim by at least 0.08 m. A conventional position controller then transports cargo to the box; this leg no longer depends on distant scent response. The box still marks the active artificial cue, but the status and telemetry explicitly identify assistance as having flight authority. The neural decoder and graph are unchanged.
+
+Once centered and settled, assistance lowers the load onto the 0.0455 m box base. It releases at the actual load position, retracts the cup, and holds the drone hovering. Ordinary navigation remains at 0.65 m outside a mission. The altitude readout shows the actual height. Inspect suction cup provides a close camera for checking contact; it has no control authority.
 
 ## Mechanics and limits
 
-- Horizontal drone motion and altitude hold retain the existing simplified dynamics and limits.
-- Cargo swing is a damped visual/load model driven by drone acceleration. It does not exert cable tension, mass, or torque on the drone.
-- Grip and box contact use explicit capture and placement rules. General rigid-body contact, wall collision, finger contact, and breakable grasps are not simulated.
-- The cargo and box use one shared artificial scent identity at different positions. Object appearance does not select a chemical odor.
-- The controller receives cargo or box coordinates only while assistance is visibly active. Neural travel still follows objects → scent encoder → neural worker → decoder → drone dynamics.
-- Reset or Cancel ends the mission and restores ordinary scene sensing. A completed delivery leaves the cargo at the box and preserves that position across Reset.
+- Cargo swing is a damped displacement driven by drone acceleration. It does not exert mass, cable tension, or torque on the drone. The swivel keeps cargo orientation stable.
+- Mesh contact, seal timing, vertical clearance, and placement are geometric assistance rules, not a general rigid-body or vacuum-pressure simulation. The flexible rim is illustrative. Architecture and other obstacles have no collision enforcement.
+- Neural approach still follows objects → scent encoder → neural worker → decoder → drone dynamics. Destination coordinates enter only the separately labeled conventional controller.
+- The mission uses the existing single artificial scent identity. Appearance does not choose a chemical odor.
+- Reset or Cancel ends the mission and restores ordinary sensing; a carried object returns to its configured source position. Completed cargo retains its deposited X/Z coordinates. Objects centered within the box are displayed on its base, including after Reset and scene import.
 
 ## Verification
 
-`npm test` covers cue switching, controller bounds, pickup/placement sequencing, scene validation, and final cargo position. `npm run test:delivery-browser` runs the complete browser mission, checks both authority handoffs, cue switching, rendered gripper state, placement, retraction, browser errors, and narrow layout. Retained views are [carrying](validation/delivery-carrying.png), [placement](validation/delivery-placement.png), [desktop completion](validation/delivery-desktop.png), and [narrow completion](validation/delivery-mobile.png).
+`npm test` integrates actual damped flight and vertical assistance for apple, banana, and block to opposite far corners, checking contact height, rim clearance, completion, supported placement, and final hover. They also check live scent settings, authority, timeout, reset, and steering bounds.
 
-The successful scripted mission uses nearby cargo and box positions so that it primarily validates orchestration and manipulation. It is not a broad navigation benchmark. Longer layouts, multiple seeds, approach failures, and competing sources require a separate evaluation protocol.
+`node scripts/delivery-experiment.mjs` runs default-layout full-graph missions for all three kinds at seed 23. `node scripts/suction-contact-browser.mjs` checks the rendered banana and block contacts.
+
+The dedicated browser test (`npm run test:delivery-browser`) uses an apple near the start and the distant default box at (2.35, −2.35), captures the paused seal phase, and verifies the rendered surface contact, raised travel, assisted authority, actual placement, and desktop/narrow UI. The initial contact/carry verification used the atrium; the final repeat uses the lighter open arena and switches back to the atrium for desktop/narrow completion views. See [contact photo](validation/suction-contact-apple.png) and [browser evidence](validation/suction-delivery-browser.json). Additional contact photos: [banana](validation/suction-contact-banana.png), [block](validation/suction-contact-block.png). This validates long assisted transport after pickup; neural pickup success across arbitrary layouts and seeds remains unproven.

@@ -1,5 +1,14 @@
 # Validation results
 
+## Suction delivery correction — 2026-09-19
+
+The claw is replaced by a suction cup fitted to measured mesh points and normals. The cargo approach retains neural scent control; pickup, raised transport to the distant box, and placement use labeled programmed assistance. The box leg no longer depends on weak distant scent response. Transport retracts the cable to 0.045 m and holds 0.85 m altitude, with a cargo-origin clearance gate above the 0.275 m rim. Placement accounts for apple/block mesh bottoms and completion holds position.
+
+All 28 unit/full-graph tests pass, including six integrated far-corner transport cases. The original four-heading navigation experiment reproduces its previous results. Full-graph seed-23 default-layout missions complete for apple (40.2 s), banana (41.8 s), and block (39.8 s); [retained measurements](validation/suction-mission.json). Those runs use analytic contact fixtures, while the browser measures actual mesh contacts. They are not a multi-seed neural pickup benchmark.
+
+All 13 dedicated delivery browser checks pass: surface contact, raised carrying, assisted box transport, supported release, retraction, completion, browser errors, and narrow layout. All 36 existing navigation browser checks also pass ([results](validation/suction-navigation-browser.json)). The production build passes with the existing bundle-size advisory. [Delivery results](validation/suction-delivery-browser.json), [carrying](validation/suction-carrying.png), [placement](validation/suction-placement.png), [desktop](validation/suction-desktop.png), [narrow](validation/suction-mobile.png). A separate five-check browser run verifies banana and block mesh contact. [Apple contact](validation/suction-contact-apple.png), [banana contact](validation/suction-contact-banana.png), [block contact](validation/suction-contact-block.png), [contact checks](validation/suction-contact-browser.json). The original three-minute browser travel timeout expired while normal motion was still progressing under slow software rendering. The final repeat uses the open arena for motion and the atrium for completion views, with a longer wall-clock limit. A repeated check also caught and fixed a one-frame floor-height reset when refreshing the object editor after delivery.
+
+
 ## Assisted cargo delivery — 2026-09-19
 
 The cargo stage adds 4 focused unit checks (22 total repository tests) and a 10-check end-to-end browser run. The browser run verifies the cargo-only cue, assistance takeover, grip/lift, box cue switch, placement, release, retraction, completion status, lack of uncaught errors, and 390 px layout. The existing 36 navigation browser checks and 14 environment checks also pass. All ran against the development server with installed Chrome; `npm run build` passed with the existing chunk-size advisory.

@@ -2,7 +2,7 @@
 
 A browser-only scent-navigation experiment: a FlyWire-derived connectome supplies the forward-speed and turning commands for a hovering drone in Three.js. A conventional controller holds altitude. Neural weights are fixed; this app does not train a fly to fly a drone.
 
-**Assisted cargo delivery.** Select a banana, apple, or block and start a mission. The fixed neural model follows an artificial scent cue to the cargo, a visibly labeled conventional controller aligns and operates the winch/claw, then the cue switches to an open glass delivery box and neural navigation resumes. Cargo swing is simplified and does not affect the drone. See [DELIVERY_EXPERIMENT.md](DELIVERY_EXPERIMENT.md) for the protocol, authority boundaries, failure behavior, and verification.
+**Assisted cargo delivery.** Select a banana, apple, or block and start a mission. The fixed neural model follows an artificial scent cue to the cargo, a visibly labeled conventional controller attaches a suction cup, raises the load above the glass rim, transports it to the box, and lowers it onto the base. Cargo swing is simplified and does not affect the drone. See [DELIVERY_EXPERIMENT.md](DELIVERY_EXPERIMENT.md) for the protocol, authority boundaries, failure behavior, and verification.
 
 **Stationary odor discrimination.** Open **How it works & credits → Open stationary odor experiment** (`?experiment=odor`) to present measured ethyl acetate / ethyl butyrate profiles, inspect downstream activity, and run a 148-trial benchmark with intact, disabled, and shuffled synapses. The drone stays in hover hold. See [ODOR_EXPERIMENT.md](ODOR_EXPERIMENT.md) for protocol, data provenance, and results—including the strong shuffled-control performance.
 
@@ -47,7 +47,7 @@ For the current development checkpoint and open agenda, see [HANDOFF.md](HANDOFF
 - Disconnect zeros commands while the neural model continues. The drone decelerates through the same dynamics; its altitude remains held. Disable synaptic transmission also resets the run: sensory cells still fire, but downstream signals should vanish.
 - Drag the brain to orbit, use its slice slider, or reset its view. Brightness represents spikes accumulated over the most recent ten neural ticks. Active count is unique cells firing within that update.
 - Save/load scene round-trips object settings and seed. Loading resets the current run, preserving the current connected/ablation setting. Telemetry export includes source-edit events, neural inputs and outputs, commands, and actual drone state.
-- Cargo delivery temporarily replaces ordinary scent input with one mission cue. The status distinguishes brain navigation from assisted pickup/placement; Cancel restores ordinary sensing without changing source settings.
+- Cargo delivery temporarily replaces ordinary scent input with one mission cue. The status distinguishes brain navigation from assisted pickup/transport/placement; Cancel restores ordinary sensing without changing source settings.
 
 ## Architecture
 
@@ -65,7 +65,7 @@ Forward speed + yaw rate → damped drone dynamics
 New pose → next sensory update
 ```
 
-The sensory encoder is the only part of the control pipeline that receives object coordinates. The neural decoder and drone dynamics do not receive targets, waypoints, a source bearing, or object identities. Source distances are calculated separately for display and evaluation.
+In neural navigation, the sensory encoder is the only part of the control pipeline that receives object coordinates. The separately labeled delivery assistance uses coordinates for pickup, transport, and placement. The neural decoder and drone dynamics do not receive targets, waypoints, a source bearing, or object identities. Source distances are calculated separately for display and evaluation.
 
 ### Neural model
 
@@ -81,9 +81,9 @@ ALPN left/right firing contrast controls turning. Descending firing supplies for
 
 ### Drone and world
 
-Drone yaw-rate and horizontal-velocity responses use exponential damping with time constants 0.25 s and 0.35 s. Altitude is held exactly at 0.65 m. Positive yaw turns from +X toward −Z; all flight distances use the horizontal X/Z plane. Banking, propeller motion, and the enlarged drone model are illustrations. This is not a rigid-body or rotor-thrust simulator.
+Drone yaw-rate and horizontal-velocity responses use exponential damping with time constants 0.25 s and 0.35 s. Ordinary navigation holds altitude at 0.65 m; delivery assistance raises it to 0.85 m for rim clearance. Positive yaw turns from +X toward −Z; all flight distances use the horizontal X/Z plane. Banking, propeller motion, and the enlarged drone model are illustrations. This is not a rigid-body or rotor-thrust simulator.
 
-The 6 × 6 m floor is a visual reference and source-placement area, not an invisible wall. A drone may fly outside it. Objects emit scent but do not collide with the drone. Sources remain present after an approach; there is no automatic capture, terminal braking at a source, collection, reward, or hidden homing behavior. Optional engineered avoidance can slow and turn from downstream visual activity, without physical collision enforcement. Multiple sources can produce competing signals and ambiguous steering. The drone can circle or overshoot.
+The 6 × 6 m floor is a visual reference and source-placement area, not an invisible wall. A drone may fly outside it. Objects emit scent but do not collide with the drone. Outside an explicitly started delivery mission, sources remain present after an approach; there is no automatic capture, terminal braking, collection, reward, or hidden homing. Optional engineered avoidance can slow and turn from downstream visual activity, without physical collision enforcement. Multiple sources can produce competing signals and ambiguous steering. The drone can circle or overshoot.
 
 ### Files and interfaces
 

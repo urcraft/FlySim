@@ -1,0 +1,185 @@
+{
+  "description": "Default layout, fixed seed 23, full graph cargo approach followed by conventional transport. Analytic contact fixtures; rendered mesh contact is verified separately in the browser. Not a multi-seed reliability benchmark.",
+  "rows": [
+    {
+      "kind": "apple",
+      "seed": 23,
+      "phase": "complete",
+      "phases": [
+        {
+          "phase": "approachCargo",
+          "time": 0.1
+        },
+        {
+          "phase": "alignPickup",
+          "time": 3.3000000000000016
+        },
+        {
+          "phase": "lowerPickup",
+          "time": 8.999999999999984
+        },
+        {
+          "phase": "grip",
+          "time": 10.399999999999979
+        },
+        {
+          "phase": "lift",
+          "time": 11.599999999999975
+        },
+        {
+          "phase": "approachBox",
+          "time": 13.399999999999968
+        },
+        {
+          "phase": "alignDropoff",
+          "time": 29.100000000000144
+        },
+        {
+          "phase": "lowerDropoff",
+          "time": 33.80000000000021
+        },
+        {
+          "phase": "release",
+          "time": 37.30000000000026
+        },
+        {
+          "phase": "retract",
+          "time": 38.00000000000027
+        },
+        {
+          "phase": "complete",
+          "time": 40.2000000000003
+        }
+      ],
+      "minimumTransportBottom": 0.45042628116916583,
+      "box": {
+        "x": 2.35,
+        "z": -2.35
+      },
+      "cargo": {
+        "x": 2.349919971669013,
+        "z": -2.349999742325322
+      }
+    },
+    {
+      "kind": "banana",
+      "seed": 23,
+      "phase": "complete",
+      "phases": [
+        {
+          "phase": "approachCargo",
+          "time": 0.1
+        },
+        {
+          "phase": "alignPickup",
+          "time": 3.3000000000000016
+        },
+        {
+          "phase": "lowerPickup",
+          "time": 9.299999999999983
+        },
+        {
+          "phase": "grip",
+          "time": 10.999999999999977
+        },
+        {
+          "phase": "lift",
+          "time": 12.199999999999973
+        },
+        {
+          "phase": "approachBox",
+          "time": 14.399999999999965
+        },
+        {
+          "phase": "alignDropoff",
+          "time": 30.100000000000158
+        },
+        {
+          "phase": "lowerDropoff",
+          "time": 34.800000000000225
+        },
+        {
+          "phase": "release",
+          "time": 38.70000000000028
+        },
+        {
+          "phase": "retract",
+          "time": 39.40000000000029
+        },
+        {
+          "phase": "complete",
+          "time": 41.800000000000324
+        }
+      ],
+      "minimumTransportBottom": 0.50325,
+      "box": {
+        "x": 2.35,
+        "z": -2.35
+      },
+      "cargo": {
+        "x": 2.350100696959944,
+        "z": -2.349813677884544
+      }
+    },
+    {
+      "kind": "block",
+      "seed": 23,
+      "phase": "complete",
+      "phases": [
+        {
+          "phase": "approachCargo",
+          "time": 0.1
+        },
+        {
+          "phase": "alignPickup",
+          "time": 3.3000000000000016
+        },
+        {
+          "phase": "lowerPickup",
+          "time": 9.299999999999983
+        },
+        {
+          "phase": "grip",
+          "time": 10.499999999999979
+        },
+        {
+          "phase": "lift",
+          "time": 11.699999999999974
+        },
+        {
+          "phase": "approachBox",
+          "time": 13.399999999999968
+        },
+        {
+          "phase": "alignDropoff",
+          "time": 29.100000000000144
+        },
+        {
+          "phase": "lowerDropoff",
+          "time": 33.80000000000021
+        },
+        {
+          "phase": "release",
+          "time": 37.10000000000026
+        },
+        {
+          "phase": "retract",
+          "time": 37.80000000000027
+        },
+        {
+          "phase": "complete",
+          "time": 39.800000000000296
+        }
+      ],
+      "minimumTransportBottom": 0.41825,
+      "box": {
+        "x": 2.35,
+        "z": -2.35
+      },
+      "cargo": {
+        "x": 2.3501007869129875,
+        "z": -2.3498137350687673
+      }
+    }
+  ]
+}

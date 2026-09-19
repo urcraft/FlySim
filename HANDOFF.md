@@ -4,9 +4,11 @@ Updated 2026-09-19. Read [AGENTS.md](AGENTS.md) for project constraints and comm
 
 ## Assisted cargo delivery
 
-The current stage adds a polished underside winch, animated three-finger claw, simplified swinging load, translucent active-scent dome, and open glass delivery box. A mission uses neural scent navigation to approach the selected cargo, visibly hands control to programmed pickup assistance, switches the same artificial scent cue to the box, resumes neural travel, and hands off again for placement. It never presents the assistance as fly-brain manipulation. See [DELIVERY_EXPERIMENT.md](DELIVERY_EXPERIMENT.md).
+The latest correction replaces the claw with a swivel-mounted suction cup and measures contact on the rendered mesh (apple shoulder, clear of the stem). After neural cargo approach, labeled programmed assistance now owns pickup, transport, and placement. The old box scent-navigation leg could stall at a distant destination. Transport retracts the cable to 0.045 m and raises altitude to 0.85 m before crossing the rim; the drone holds after completing delivery. Inspect suction cup provides a close camera. Glass uses transparent standard material so the cockpit inset remains visible.
 
-Validation passes: 22 repository tests, 36 navigation browser checks, 14 environment browser checks, 10 dedicated delivery browser checks, narrow/desktop visual inspection, and production build. Retained evidence is linked from [VALIDATION.md](VALIDATION.md). Broader navigation success across seeds and long layouts remains untested.
+Validation: 28 unit/full-graph tests, 13 delivery browser checks, five additional contact checks, 36 navigation browser checks, and production build pass.
+
+The mesh contact photo is retained in [suction-contact-apple.png](validation/suction-contact-apple.png). Full-graph fixed-seed default-layout runs complete for apple, banana, and block; see [mission results](validation/suction-mission.json). This does not establish arbitrary-layout neural pickup reliability. See [DELIVERY_EXPERIMENT.md](DELIVERY_EXPERIMENT.md) and [VALIDATION.md](VALIDATION.md) for current protocol and checks.
 
 ## UI cleanup
 

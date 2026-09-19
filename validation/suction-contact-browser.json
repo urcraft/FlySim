@@ -1,0 +1,10 @@
+{
+  "checks": [
+    "banana starts",
+    "banana cup meets rendered surface",
+    "block starts",
+    "block cup meets rendered surface",
+    "contact checks have no browser errors"
+  ],
+  "errors": []
+}

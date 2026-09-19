@@ -1,0 +1,211 @@
+{
+  "checks": [
+    "mission starts with cargo as sole cue",
+    "active cue dome renders",
+    "assistance takes authority inside cargo capture zone",
+    "cup meets measured apple surface before lift",
+    "apple contact avoids stem",
+    "secured cargo switches cue to box",
+    "cargo cable retracts for travel",
+    "cargo is released inside the box",
+    "apple rests on box base",
+    "suction cup retracts after placement",
+    "mission reports completion",
+    "delivery controls fit narrow layout",
+    "delivery sequence has no uncaught browser errors"
+  ],
+  "errors": [],
+  "state": {
+    "ready": true,
+    "running": true,
+    "pending": false,
+    "generation": 1,
+    "pose": {
+      "x": 2.2850881782553905,
+      "z": -2.347108503153826,
+      "y": 0.85,
+      "yaw": -5.49429889543021,
+      "vx": 2.334977342163284e-12,
+      "vz": -2.351324392774077e-12,
+      "turn": -1.3636615781436197e-24,
+      "time": 48.10000000000041,
+      "distance": 3.3118500959625568
+    },
+    "command": {
+      "forward": 0,
+      "turn": 0
+    },
+    "connected": true,
+    "cut": false,
+    "seed": 23,
+    "objects": [
+      {
+        "id": "banana-1",
+        "kind": "banana",
+        "name": "Banana 01",
+        "x": 0.8,
+        "z": -0.6,
+        "intensity": 1,
+        "range": 1.25,
+        "enabled": true
+      },
+      {
+        "id": "block-1",
+        "kind": "block",
+        "name": "Block 01",
+        "x": -1.1,
+        "z": 0.7,
+        "intensity": 0,
+        "range": 1.25,
+        "enabled": false
+      },
+      {
+        "id": "apple-b7aec410-605c-46e1-b3ec-662ffabb146b",
+        "kind": "apple",
+        "name": "Apple 03",
+        "x": 2.349252967886779,
+        "z": -2.349966042956449,
+        "intensity": 1,
+        "range": 1.25,
+        "enabled": true
+      }
+    ],
+    "samples": 481,
+    "brain": {
+      "neurons": 139255,
+      "active": 38520,
+      "frames": 1006,
+      "sequence": 485,
+      "cut": 2,
+      "meshVertices": 48995
+    },
+    "arena": {
+      "objects": 3,
+      "realisticBanana": true,
+      "heatVisible": false,
+      "follow": false,
+      "pilotView": false,
+      "cupView": false,
+      "cockpitInset": true,
+      "delivery": {
+        "box": [
+          2.35,
+          0,
+          -2.35
+        ],
+        "domeVisible": false,
+        "suction": [
+          2.3046914879193983,
+          0.5934786095604871,
+          -2.3496893280429356
+        ],
+        "cargo": [
+          2.349252967886779,
+          0.0329,
+          -2.349966042956449
+        ],
+        "cableLength": 0.08
+      },
+      "camera": {
+        "position": [
+          3.0000000000000004,
+          3.6000000000000005,
+          4.2
+        ],
+        "target": [
+          0,
+          0.4,
+          0
+        ]
+      },
+      "pilot": {
+        "forward": 0.9428890171023175,
+        "turn": -0.5161738754991696,
+        "engaged": false,
+        "contactError": 6.938893903907228e-18
+      },
+      "environment": {
+        "selection": "open",
+        "status": "ready",
+        "error": null,
+        "ceiling": true,
+        "visible": false,
+        "offset": [
+          -0.4,
+          0,
+          -0.7
+        ]
+      }
+    },
+    "stimulus": {
+      "olfactory_left": 0.1486528339574588,
+      "olfactory_right": 0.7023613014641916,
+      "visual_left": 0.29250000000000004,
+      "visual_right": 0.29250000000000004,
+      "mechanosensory_left": 0,
+      "mechanosensory_right": 0
+    },
+    "vision": {
+      "mode": "constant",
+      "avoidance": false,
+      "hold": false
+    },
+    "delivery": {
+      "phase": "complete",
+      "label": "Delivery complete",
+      "active": false,
+      "neural": false,
+      "assisted": true,
+      "cargoId": "apple-b7aec410-605c-46e1-b3ec-662ffabb146b",
+      "held": false,
+      "cableLength": 0.08,
+      "grip": 0,
+      "contact": {
+        "point": {
+          "x": -0.045,
+          "y": 0.17681920008572094,
+          "z": 0
+        },
+        "normal": {
+          "x": -0.49008274160679366,
+          "y": 0.8692847609878229,
+          "z": 0.06452062223438736
+        }
+      },
+      "attachment": {
+        "x": -0.04456147618959309,
+        "y": 0.17681920008572094,
+        "z": 0.0002767111092774558
+      },
+      "swing": {
+        "x": 0,
+        "z": 0
+      },
+      "box": {
+        "x": 2.35,
+        "z": -2.35
+      },
+      "cue": null,
+      "failure": null
+    },
+    "visualResponse": {
+      "left": 0.17995735607675906,
+      "right": 0.14
+    },
+    "avoidance": {
+      "enabled": false,
+      "risk": 1,
+      "left": 0.17903474856499244,
+      "right": 0.16370127244054003,
+      "direction": 0,
+      "baseCommand": {
+        "forward": 0.22829661745140814,
+        "turn": -0.316639449759174
+      }
+    },
+    "retina": null,
+    "clearance": null,
+    "overlap": false,
+    "odor": null
+  }
+}

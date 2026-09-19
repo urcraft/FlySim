@@ -6,7 +6,7 @@ The first version isolates a simple question: can a fixed connectome-derived mod
 
 **Visual update:** a controlled two-field post-silhouette encoder and stationary assay are implemented in [VISION_EXPERIMENT.md](VISION_EXPERIMENT.md). An optional downstream avoidance readout now slows and turns around posts, with retained approach failures and unnecessary responses to side posts. Visual target recognition and validated retinotopic/looming circuits remain deferred.
 
-**Cargo update:** assisted cargo delivery is implemented in [DELIVERY_EXPERIMENT.md](DELIVERY_EXPERIMENT.md). Neural activity controls the two scent-navigation legs; an explicitly labeled conventional controller performs alignment, winching, gripping, and placement. Neural manipulation, general contact physics, and reliable long-range delivery remain deferred.
+**Cargo update:** assisted cargo delivery is implemented in [DELIVERY_EXPERIMENT.md](DELIVERY_EXPERIMENT.md). Neural activity controls the cargo scent approach; an explicitly labeled conventional controller performs suction pickup, raised transport to the destination, and placement. This replaces the unreliable distant box scent leg. Neural manipulation and general contact physics remain deferred.
 
 These options are deferred, not ruled out. They should be evaluated against the current connected/disconnected and synapse-ablation baselines. Supporting literature, repository findings, and proposed protocols are preserved in [RESEARCH.md](RESEARCH.md).
 

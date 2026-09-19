@@ -1,30 +1,35 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {DeliveryMission,approachCommand} from '../src/delivery-core.js';
-import {initialObjects,initialPose} from '../src/model.js';
-
-const stationary=(x,z)=>({...initialPose(),x,z,vx:0,vz:0,turn:0});
-const advanceUntil=(mission,phase,pose,objects,limit=100)=>{for(let i=0;i<limit&&mission.phase!==phase;i++)mission.advance(pose,pose,objects,.1);assert.equal(mission.phase,phase);};
-
-test('delivery switches the sole scent cue between cargo and box',()=>{
-  const objects=initialObjects();objects.push({...objects[0],id:'apple-2',kind:'apple',x:-2,z:2});
-  const mission=new DeliveryMission({box:{x:2,z:-2}});mission.start('banana-1',objects);
-  assert.deepEqual(mission.sensoryObjects(objects).map(o=>o.id),['delivery-cue']);assert.deepEqual(mission.cue(objects).x,.8);
-  const cargoPose=stationary(.8,-.6);mission.advance(cargoPose,cargoPose,objects,.1);advanceUntil(mission,'lowerPickup',cargoPose,objects);
-  advanceUntil(mission,'grip',cargoPose,objects);advanceUntil(mission,'lift',cargoPose,objects);advanceUntil(mission,'approachBox',cargoPose,objects);
-  assert.deepEqual(mission.cue(objects).x,2);assert.equal(mission.held,true);
+import {DeliveryMission,approachCommand,RIG,supportHeight,cargoBottom} from '../src/delivery-core.js';
+import {initialObjects,initialPose,advanceFlight} from '../src/model.js';
+test('cargo cue respects live scent settings; transport is explicitly assisted',()=>{
+  const objects=initialObjects(),m=new DeliveryMission();m.start(objects[0].id,objects);
+  objects[0].intensity=2;objects[0].range=4;
+  assert.equal(m.cue(objects).intensity,2);assert.equal(m.cue(objects).range,4);
+  assert.equal(m.sensoryObjects(objects).length,1);
+  m.phase='approachBox';assert.equal(m.neural,false);assert.equal(m.assisted,true);
+  assert.notDeepEqual(m.command(initialPose(),objects,{forward:0,turn:0}),{forward:0,turn:0});
 });
-
-test('assistance aligns, animates handling, and places cargo inside the box',()=>{
-  const objects=initialObjects(),mission=new DeliveryMission({box:{x:2,z:-2}});mission.start('banana-1',objects);
-  const cargoPose=stationary(.8,-.6);mission.advance(cargoPose,cargoPose,objects,.1);advanceUntil(mission,'lowerPickup',cargoPose,objects);
-  assert.notDeepEqual(mission.command(cargoPose,objects,{forward:.2,turn:.3}),{forward:.2,turn:.3});
-  advanceUntil(mission,'grip',cargoPose,objects);advanceUntil(mission,'lift',cargoPose,objects);advanceUntil(mission,'approachBox',cargoPose,objects);
-  const boxPose=stationary(2,-2);mission.advance(boxPose,boxPose,objects,.1);advanceUntil(mission,'lowerDropoff',boxPose,objects);
-  advanceUntil(mission,'release',boxPose,objects);advanceUntil(mission,'retract',boxPose,objects);advanceUntil(mission,'complete',boxPose,objects);
-  assert.deepEqual({x:objects[0].x,z:objects[0].z},{x:2,z:-2});assert.equal(mission.held,false);assert.equal(mission.grip,0);
+for(const kind of ['apple','banana','block'])for(const box of [{x:2.65,z:-2.65},{x:-2.65,z:2.65}])test(`${kind} clears rim and completes far transport to ${box.x}`,()=>{
+  const objects=[{...initialObjects()[0],kind,x:0,z:0}],m=new DeliveryMission({box});m.start(objects[0].id,objects);
+  let pose=initialPose(),contact=false,carried=false,completed=false;
+  for(let i=0;i<5000;i++){
+    const before=pose,phase=m.phase;pose=advanceFlight(pose,m.command(pose,objects,{forward:0,turn:0}));m.altitude(before,pose,.1);m.advance(before,pose,objects);
+    if(m.phase==='grip'){const p=m.cupContact(pose);assert.ok(Math.abs(p.y-m.contact.point.y)<1e-8);contact=true;}
+    if(m.held&&['approachBox','alignDropoff'].includes(m.phase)){assert.ok(m.cargoPosition(pose).y>RIG.rim+.08,'bottom clears highest glass rim');assert.ok(m.cableLength<=RIG.travelCable);carried=true;}
+    if(phase==='release'&&m.phase==='retract')assert.ok(Math.abs(m.cargoPosition(pose).y+cargoBottom(kind)-RIG.base)<1e-8);
+    if(m.phase==='complete'){completed=true;break;}
+  }
+  assert.ok(contact&&carried&&completed,`ended in ${m.phase}`);
+  assert.ok(Math.hypot(objects[0].x-box.x,objects[0].z-box.z)<.01);
+  assert.equal(supportHeight(objects[0],box)+cargoBottom(kind),RIG.base);assert.equal(m.held,false);
+  assert.deepEqual(m.command(pose,objects,{forward:.2,turn:.7}),{forward:0,turn:0});
 });
-
+test('neural pickup can time out, reset restores ordinary navigation',()=>{
+  const objects=initialObjects(),m=new DeliveryMission();m.start(objects[0].id,objects);
+  m.advance(initialPose(),initialPose(),objects,120);assert.equal(m.phase,'failed');
+  m.reset();assert.equal(m.cargoId,null);assert.equal(m.held,false);assert.equal(m.assisted,false);
+});
 test('assistance steering respects command bounds',()=>{
   const command=approachCommand({...initialPose(),yaw:Math.PI},{x:2,z:0});assert.ok(command.forward>=0&&command.forward<=.14);assert.ok(Math.abs(command.turn)<=.7);
 });
