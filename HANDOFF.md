@@ -2,6 +2,12 @@
 
 Updated 2026-09-19. Read [AGENTS.md](AGENTS.md) for project constraints and commit policy, then this note for session context.
 
+## Drone silhouette and environment refresh
+
+Removed the four decorative drone landing legs; the winch, cable, suction cup, and cockpit fly remain. Refreshed AU Herning to `c9982d5508bb9340308d95253b83745c80f6c2c3`, importing opaque room windows after verifying the four original Git-blob hashes. The adapter and simulation are unchanged. All 14 environment browser checks, eight scientific asset hashes, production build, and desktop/narrow visual inspection pass. [Leg-free drone](validation/drone-no-legs.png), [browser checks](validation/herning-c9982d5-browser.json).
+
+ChatGPT Sites project identity is stored in `.openai/hosting.json`; reuse it for future publications. Run `npm run build` then `node scripts/package-site.mjs` to package static output plus license/provenance notices. The archive is in ignored `.cache/`. Credentials must remain ephemeral and must not be saved in the repository.
+
 ## Assisted cargo delivery
 
 The latest correction replaces the claw with a swivel-mounted suction cup and measures contact on the rendered mesh (apple shoulder, clear of the stem). After neural cargo approach, labeled programmed assistance now owns pickup, transport, and placement. The old box scent-navigation leg could stall at a distant destination. Transport retracts the cable to 0.045 m and raises altitude to 0.85 m before crossing the rim; the drone holds after completing delivery. Inspect suction cup provides a close camera. Glass uses transparent standard material so the cockpit inset remains visible.

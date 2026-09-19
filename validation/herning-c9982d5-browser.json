@@ -1,0 +1,179 @@
+{
+  "checks": [
+    "atrium is the default local environment",
+    "building overview control is removed",
+    "pilot camera works indoors",
+    "follow exits pilot indoors",
+    "scent field works indoors",
+    "open arena hides building and disables ceiling control",
+    "environment and camera changes preserve simulation state",
+    "scene saves the environment",
+    "scene import restores environment and objects",
+    "narrow layout has no overflow",
+    "no external runtime requests",
+    "no uncaught browser errors",
+    "building load failure is visible",
+    "open arena remains usable after building failure"
+  ],
+  "errors": [],
+  "remote": [],
+  "state": {
+    "ready": true,
+    "running": false,
+    "pending": false,
+    "generation": 1,
+    "pose": {
+      "x": 0,
+      "z": 0,
+      "y": 0.65,
+      "yaw": 0,
+      "vx": 0,
+      "vz": 0,
+      "turn": 0,
+      "time": 0,
+      "distance": 0
+    },
+    "command": {
+      "forward": 0,
+      "turn": 0
+    },
+    "connected": true,
+    "cut": false,
+    "seed": 23,
+    "objects": [
+      {
+        "id": "banana-1",
+        "kind": "banana",
+        "name": "Banana 01",
+        "x": 0.8,
+        "z": -0.6,
+        "intensity": 1,
+        "range": 1.25,
+        "enabled": true
+      },
+      {
+        "id": "block-1",
+        "kind": "block",
+        "name": "Block 01",
+        "x": -1.1,
+        "z": 0.7,
+        "intensity": 0,
+        "range": 1.25,
+        "enabled": false
+      }
+    ],
+    "samples": 0,
+    "brain": {
+      "neurons": 139255,
+      "active": 0,
+      "frames": 55,
+      "sequence": 5,
+      "cut": 2,
+      "meshVertices": 48995
+    },
+    "arena": {
+      "objects": 2,
+      "realisticBanana": true,
+      "heatVisible": true,
+      "follow": false,
+      "pilotView": false,
+      "cupView": false,
+      "cockpitInset": true,
+      "delivery": {
+        "box": [
+          2.35,
+          0,
+          -2.35
+        ],
+        "domeVisible": false,
+        "suction": [
+          0,
+          0.3882500000000001,
+          0
+        ],
+        "cableLength": 0.08
+      },
+      "camera": {
+        "position": [
+          1.2,
+          2.5999999999999996,
+          -5.000000000000002
+        ],
+        "target": [
+          0,
+          0.4,
+          0
+        ]
+      },
+      "pilot": {
+        "forward": 0,
+        "turn": 0,
+        "engaged": true,
+        "contactError": 6.938893903907228e-18
+      },
+      "environment": {
+        "selection": "herning",
+        "status": "ready",
+        "error": null,
+        "ceiling": true,
+        "visible": true,
+        "offset": [
+          -0.4,
+          0,
+          -0.7
+        ]
+      }
+    },
+    "stimulus": {
+      "olfactory_left": 0.3158782617744068,
+      "olfactory_right": 0.0789695654436017,
+      "visual_left": 0.29250000000000004,
+      "visual_right": 0.29250000000000004,
+      "mechanosensory_left": 0,
+      "mechanosensory_right": 0
+    },
+    "vision": {
+      "mode": "constant",
+      "avoidance": false,
+      "hold": false
+    },
+    "delivery": {
+      "phase": "idle",
+      "label": "Ready",
+      "active": false,
+      "neural": false,
+      "assisted": false,
+      "cargoId": null,
+      "held": false,
+      "cableLength": 0.08,
+      "grip": 0,
+      "contact": {
+        "point": {
+          "x": 0,
+          "y": 0.205,
+          "z": 0
+        },
+        "normal": {
+          "x": 0,
+          "y": 1,
+          "z": 0
+        }
+      },
+      "attachment": null,
+      "swing": {
+        "x": 0,
+        "z": 0
+      },
+      "box": {
+        "x": 2.35,
+        "z": -2.35
+      },
+      "cue": null,
+      "failure": null
+    },
+    "retina": null,
+    "clearance": null,
+    "overlap": false,
+    "odor": null
+  }
+}

@@ -1,4 +1,4 @@
-// Adapted from urcraft/au-herning-interior bb3e1b0384886438abda4dc2333131dcaa29f2e6.
+// Adapted from urcraft/au-herning-interior c9982d5508bb9340308d95253b83745c80f6c2c3.
 // See SOURCE.md for provenance and changes.
 import * as THREE from 'three';
 
@@ -43,6 +43,7 @@ export function createMaterials() {
     wood:new THREE.MeshStandardMaterial({color:0x9c7950,roughness:.55}),
     glass:new THREE.MeshPhysicalMaterial({color:0xcce0e6,transparent:true,opacity:.13,roughness:.09,metalness:.1,depthWrite:false,side:THREE.DoubleSide}),
     interiorGlass:new THREE.MeshStandardMaterial({color:0x738a8f,roughness:.18,metalness:.2,transparent:true,opacity:.4}),
+    roomWindow:new THREE.MeshStandardMaterial({color:0x8b9092,roughness:.65,side:THREE.DoubleSide}),
     lamp:new THREE.MeshStandardMaterial({color:0xfff8e8,roughness:.32,emissive:0xffe3a6,emissiveIntensity:.24,side:THREE.DoubleSide}),
     dark:new THREE.MeshStandardMaterial({color:0x283641,roughness:.9}),
   };

@@ -1,4 +1,4 @@
-// Adapted from urcraft/au-herning-interior bb3e1b0384886438abda4dc2333131dcaa29f2e6.
+// Adapted from urcraft/au-herning-interior c9982d5508bb9340308d95253b83745c80f6c2c3.
 // See SOURCE.md for provenance and changes.
 import * as THREE from 'three';
 import {fromPlan, facadePlan,                                              } from './config.js';
@@ -82,7 +82,7 @@ export function createBuilding(config               ) {
     const length=Math.hypot(bb[0]-aa[0],bb[1]-aa[1]),pier=.32/length;
     wall(aa,bb,3.05,4.15,.25);
     wall(aa,bb,7.85,8.35,.25);
-    wall(aa,bb,8.35,config.ceilingHeight,.025,mats.glass);
+    wall(aa,bb,8.35,config.ceilingHeight,.025,mode==='windows'?mats.roomWindow:mats.glass);
     wall(aa,bb,8.32,8.38,.1,mats.steel);
     for(let i=0;i<=bays;i++)wall(lerp(Math.max(0,i/bays-pier/2)),lerp(Math.min(1,i/bays+pier/2)),0,8.35,.3);
     for(let i=0;i<bays;i++){
@@ -91,10 +91,10 @@ export function createBuilding(config               ) {
         const between=(t       )       =>[THREE.MathUtils.lerp(p[0],q[0],t),THREE.MathUtils.lerp(p[1],q[1],t)];
         wall(p,q,0,.18,.22);wall(p,q,2.65,3.05,.22);
         wall(p,between(.25),.18,2.65,.22);wall(between(.75),q,.18,2.65,.22);
-        wall(between(.25),between(.75),.18,2.65,.035,mats.interiorGlass);
+        wall(between(.25),between(.75),.18,2.65,.035,mats.roomWindow);
         wall(p,q,4.15,5.35,.22);wall(p,q,6.65,7.85,.22);
         wall(p,between(.08),5.35,6.65,.22);wall(between(.92),q,5.35,6.65,.22);
-        wall(between(.08),between(.92),5.35,6.65,.035,mats.interiorGlass);
+        wall(between(.08),between(.92),5.35,6.65,.035,mats.roomWindow);
       }else if(mode==='gallery'){
         // Photo 14 shows continuous opaque wall beneath the display,
         // including the end bay; there is no glazed opening here.

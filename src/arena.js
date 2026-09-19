@@ -39,7 +39,6 @@ export function createArena(host,{onSelect,onMove}) {
     const guard=mesh(new THREE.TorusGeometry(.085,.006,8,48),dark,body,x*.15,.04,z*.15);guard.rotation.x=Math.PI/2;
     const prop=new THREE.Group();prop.position.set(x*.15,.05,z*.15);body.add(prop);props.push(prop);
     const blade=mesh(new THREE.BoxGeometry(.145,.004,.015),material('#667567',{transparent:true,opacity:.7}),prop);blade.rotation.y=x*z*.5;
-    mesh(new THREE.CylinderGeometry(.005,.005,.09,8),dark,body,x*.11,-.065,z*.10);
   }
   mesh(new THREE.SphereGeometry(.017,16,12),green,body,.13,0,0);
   mesh(new THREE.SphereGeometry(.018,16,12),dark,body,.105,-.037,0);

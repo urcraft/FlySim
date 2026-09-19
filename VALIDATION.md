@@ -1,5 +1,9 @@
 # Validation results
 
+## Leg removal and upstream window update — 2026-09-19
+
+Removed four decorative landing struts and applied upstream `bb3e1b0..c9982d5` (opaque office windows and upper glazing). Verified previous source-blob hashes before applying the changes and refreshed provenance. All 14 environment browser checks pass; desktop/narrow screenshots were inspected. Production build and all eight scientific asset hashes pass. Neural/suction mechanics are unchanged. [Browser checks](validation/herning-c9982d5-browser.json), [drone](validation/drone-no-legs.png), [narrow layout](validation/herning-c9982d5-mobile.png).
+
 ## Suction delivery correction — 2026-09-19
 
 The claw is replaced by a suction cup fitted to measured mesh points and normals. The cargo approach retains neural scent control; pickup, raised transport to the distant box, and placement use labeled programmed assistance. The box leg no longer depends on weak distant scent response. Transport retracts the cable to 0.045 m and holds 0.85 m altitude, with a cargo-origin clearance gate above the 0.275 m rim. Placement accounts for apple/block mesh bottoms and completion holds position.
