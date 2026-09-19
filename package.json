@@ -17,7 +17,8 @@
     "experiment:vision": "node scripts/vision-assay.mjs",
     "test:vision-browser": "node scripts/vision-browser-check.mjs",
     "experiment:avoidance": "node scripts/avoidance-experiment.mjs",
-    "test:environment-browser": "node scripts/environment-browser-check.mjs"
+    "test:environment-browser": "node scripts/environment-browser-check.mjs",
+    "test:delivery-browser": "node scripts/delivery-browser-check.mjs"
   },
   "dependencies": {
     "three": "0.164.1"

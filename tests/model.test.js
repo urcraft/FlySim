@@ -25,6 +25,8 @@ test('drone respects speed/yaw bounds, altitude hold and disconnect deceleration
 test('scene validation round-trips and rejects malformed imports',()=>{
   const scene={version:1,seed:23,objects:initialObjects()};assert.deepEqual(validateScene(JSON.parse(JSON.stringify(scene))),scene);
   for(const environment of ['open','herning'])assert.deepEqual(validateScene({...scene,environment}),{...scene,environment});
+  assert.deepEqual(validateScene({...scene,delivery:{box:{x:2.35,z:-2.35}}}),{...scene,delivery:{box:{x:2.35,z:-2.35}}});
+  assert.throws(()=>validateScene({...scene,delivery:{box:{x:3,z:0}}}));
   for(const environment of ['unknown',null,{},7])assert.throws(()=>validateScene({...scene,environment}));
   for(const value of [{...scene,seed:-1},{...scene,objects:[{...scene.objects[0],x:NaN}]},{...scene,objects:[scene.objects[0],scene.objects[0]]},{...scene,version:2}])assert.throws(()=>validateScene(value));
 });
@@ -35,4 +37,8 @@ test('session rejects stale results, holds paused state and keeps one batch outs
   const request=s.request();assert.equal(request.generation,1);assert.ok(s.accept({...response,generation:1}));assert.equal(s.pose.time,.1);
   s.running=false;assert.equal(s.request(),null);const pose={...s.pose};assert.equal(s.accept({...response,generation:1}),false);assert.deepEqual(s.pose,pose);
   s.running=true;s.connected=false;s.request();s.accept({...response,generation:1});assert.deepEqual(s.command,{forward:0,turn:0});
+});
+test('session records the controller that issued each delivery command',()=>{
+  const objects=initialObjects(),s=new Session(objects);s.ready=true;s.running=true;s.delivery.start(objects[0].id,objects);s.delivery.phase='alignPickup';s.request();
+  s.accept({generation:0,command:{forward:.2,turn:.3},filtered:{},spikes:5});assert.equal(s.samples.at(-1).controller,'assistance');
 });

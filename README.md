@@ -2,6 +2,8 @@
 
 A browser-only scent-navigation experiment: a FlyWire-derived connectome supplies the forward-speed and turning commands for a hovering drone in Three.js. A conventional controller holds altitude. Neural weights are fixed; this app does not train a fly to fly a drone.
 
+**Assisted cargo delivery.** Select a banana, apple, or block and start a mission. The fixed neural model follows an artificial scent cue to the cargo, a visibly labeled conventional controller aligns and operates the winch/claw, then the cue switches to an open glass delivery box and neural navigation resumes. Cargo swing is simplified and does not affect the drone. See [DELIVERY_EXPERIMENT.md](DELIVERY_EXPERIMENT.md) for the protocol, authority boundaries, failure behavior, and verification.
+
 **Stationary odor discrimination.** Open **How it works & credits → Open stationary odor experiment** (`?experiment=odor`) to present measured ethyl acetate / ethyl butyrate profiles, inspect downstream activity, and run a 148-trial benchmark with intact, disabled, and shuffled synapses. The drone stays in hover hold. See [ODOR_EXPERIMENT.md](ODOR_EXPERIMENT.md) for protocol, data provenance, and results—including the strong shuffled-control performance.
 
 **Environment vision:** add dark posts and choose environment input to drive the neural visual populations from the drone’s view. A stationary inspection mode, blank/swapped controls, a 126-trial response assay, and optional engineered neural avoidance are available. The initial avoidance benchmark had no post overlaps but missed 4 of 15 source approaches; general obstacle navigation is not solved. This coarse two-field input does not establish biological looming detection. See [VISION_EXPERIMENT.md](VISION_EXPERIMENT.md).
@@ -45,6 +47,7 @@ For the current development checkpoint and open agenda, see [HANDOFF.md](HANDOFF
 - Disconnect zeros commands while the neural model continues. The drone decelerates through the same dynamics; its altitude remains held. Disable synaptic transmission also resets the run: sensory cells still fire, but downstream signals should vanish.
 - Drag the brain to orbit, use its slice slider, or reset its view. Brightness represents spikes accumulated over the most recent ten neural ticks. Active count is unique cells firing within that update.
 - Save/load scene round-trips object settings and seed. Loading resets the current run, preserving the current connected/ablation setting. Telemetry export includes source-edit events, neural inputs and outputs, commands, and actual drone state.
+- Cargo delivery temporarily replaces ordinary scent input with one mission cue. The status distinguishes brain navigation from assisted pickup/placement; Cancel restores ordinary sensing without changing source settings.
 
 ## Architecture
 
@@ -90,7 +93,7 @@ The 6 × 6 m floor is a visual reference and source-placement area, not an invis
 - `src/arena.js`, `src/brain-view.js`, `src/main.js`: scene, anatomy, and UI.
 - `src/environment.js`, `src/environments/au-herning/`: presentation-only interior adapter and pinned architectural source.
 
-Scene format version 1 contains `seed` and `objects`, plus optional validated `vision` settings (mode, avoidance, hold) and `environment` (`herning` or `open`); every object contains `id`, `kind`, `name`, `x`, `z`, `intensity`, `range`, and `enabled`. New scene exports include the environment; older files without it retain the current environment. Camera/ceiling preferences are view settings and are not serialized. Imports validate bounded numeric values and unique IDs and reject unknown versions. Exported telemetry retains the most recent 36,000 samples (one hour of simulation time); events are retained for the current reset session. No data is automatically uploaded or saved. `window.flyFlight.state()` exposes a read-only diagnostic snapshot.
+Scene format version 1 contains `seed` and `objects`, plus optional validated `vision` settings (mode, avoidance, hold), `delivery.box` coordinates, and `environment` (`herning` or `open`); every object contains `id`, `kind`, `name`, `x`, `z`, `intensity`, `range`, and `enabled`. New scene exports include the environment and box position; older files use the default corner box. Camera/ceiling preferences are view settings and are not serialized. Imports validate bounded numeric values and unique IDs and reject unknown versions. Exported telemetry retains the most recent 36,000 samples (one hour of simulation time); delivery samples include the active controller and mission state. Events are retained for the current reset session. No data is automatically uploaded or saved. `window.flyFlight.state()` exposes a read-only diagnostic snapshot.
 
 ## Validation
 
@@ -99,6 +102,7 @@ npm test
 npm run verify-assets
 npm run experiment
 npm run build
+npm run test:delivery-browser
 ```
 
 Browser checks require a running Vite development or production-preview server and a Chromium installation:

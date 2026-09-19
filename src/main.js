@@ -13,28 +13,28 @@ let selected=session.objects[0].id,brainView,workerReady=false,anatomyReady=fals
 let pauseRequested=false,nextStep=0,previous={...session.pose},lastCommit=performance.now(),objectSerial=2;
 let odorMode=false;
 const worker=new Worker(new URL('./brain-worker.js',import.meta.url),{type:'module'});
-const arena=createArena($('arena'),{onSelect:id=>{selected=id;refreshObjects();},onMove:(id,x,z)=>{const o=session.objects.find(o=>o.id===id);if(o){o.x=x;o.z=z;session.record('move-object');refreshObjects();}}});
+const arena=createArena($('arena'),{onSelect:id=>{selected=id;refreshObjects();},onMove:(id,x,z)=>{if(session.delivery.active)return;const o=session.objects.find(o=>o.id===id);if(o){o.x=x;o.z=z;session.record('move-object');refreshObjects();}}});
 const progress=new Map();
 function showProgress(p){progress.set(p.label,p);const bytes=[...progress.values()].reduce((s,v)=>s+v.loaded,0);$('load-text').textContent=`Loading neural model · ${(bytes/1e6).toFixed(1)} MB`; $('load-progress').value=Math.min(95,bytes/17e6*95);}
 function fail(error){failed=true;session.running=false;session.ready=false;$('loading').hidden=false;$('loading').classList.add('error');$('load-text').textContent=`Unable to start: ${error.message||error}. Reload to retry.`;$('run-status').textContent='MODEL ERROR';$('pause').disabled=true;$('reset').disabled=true;}
-function checkReady(){if(workerReady&&anatomyReady&&!failed){session.ready=true;$('loading').hidden=true;session.record('start');session.running=!document.hidden&&!odorMode;updateRunUI();}}
+function checkReady(){if(workerReady&&anatomyReady&&!failed){session.ready=true;$('loading').hidden=true;session.record('start');session.running=!document.hidden&&!odorMode;updateRunUI();updateDeliveryUI();}}
 worker.onerror=e=>fail(new Error(e.message));
 worker.onmessage=({data:m})=>{
   if(m.type==='progress')showProgress(m);
   else if(m.type==='ready'){if(m.neurons!==139255||m.edges!==2698236)return fail(new Error('Unexpected graph counts'));workerReady=true;worker.postMessage({type:'reset',seed:session.seed,generation:session.generation});checkReady();}
   else if(m.type==='error')fail(new Error(m.message));
   else if(m.type==='activity'){
-    previous={...session.pose};
-    if(session.accept(m)){lastCommit=performance.now();brainView?.update(m.fireState);arena.addTrail(session.pose);updateTelemetry();}
+    previous={...session.pose};const deliveryPhase=session.delivery.phase;
+    if(session.accept(m)){lastCommit=performance.now();brainView?.update(m.fireState);arena.addTrail(session.pose);if(deliveryPhase!==session.delivery.phase){arena.updateObjects(session.objects,selected,session.delivery.snapshot(session.objects));updateDeliveryUI();updateRunUI();}updateTelemetry();}
     if(pauseRequested&&!session.pending){pauseRequested=false;session.running=false;updateRunUI();}
   }
 };
 worker.postMessage({type:'init',graphUrl:new URL('brain/connectome.bin.gz',location.href).href,metaUrl:new URL('brain/channels.json',location.href).href,seed:session.seed,generation:session.generation});
 createBrainView($('brain'),{onProgress:showProgress}).then(view=>{brainView=view;anatomyReady=true;checkReady();}).catch(fail);
 
-function updateRunUI(){$('pause').textContent=session.running?'Pause':'Resume';$('pause').disabled=!session.ready||odorMode;$('reset').disabled=!session.ready||odorMode;$('connected').disabled=odorMode;$('run-status').textContent=(odorMode||session.vision.hold)?'HOVER HOLD':pauseRequested?'PAUSING':session.running?'RUNNING':'PAUSED';}
+function updateRunUI(){$('pause').textContent=session.running?'Pause':'Resume';$('pause').disabled=!session.ready||odorMode;$('reset').disabled=!session.ready||odorMode;$('connected').disabled=odorMode;$('run-status').textContent=(odorMode||session.vision.hold)?'HOVER HOLD':pauseRequested?'PAUSING':!session.running?'PAUSED':session.delivery.assisted?'ASSISTED CONTROL':session.delivery.neural?'BRAIN NAVIGATING':'RUNNING';}
 function pause(){if(!session.running)return;if(session.pending){pauseRequested=true;}else{session.running=false;}session.record('pause');updateRunUI();}
-function reset(){const seed=Number($('seed').value);if(!Number.isInteger(seed)||seed<0||seed>4294967295){$('notice').textContent='Seed must be an integer between 0 and 4294967295.';return false;}session.seed=seed;session.reset();pauseRequested=false;previous={...session.pose};lastCommit=performance.now();nextStep=0;arena.clearTrail();brainView?.update(new Uint8Array(139255));if(workerReady)worker.postMessage({type:'reset',seed:session.seed,generation:session.generation});updateRunUI();updateTelemetry();return true;}
+function reset(){const seed=Number($('seed').value);if(!Number.isInteger(seed)||seed<0||seed>4294967295){$('notice').textContent='Seed must be an integer between 0 and 4294967295.';return false;}session.seed=seed;session.reset();pauseRequested=false;previous={...session.pose};lastCommit=performance.now();nextStep=0;arena.clearTrail();arena.updateObjects(session.objects,selected,session.delivery.snapshot(session.objects));brainView?.update(new Uint8Array(139255));if(workerReady)worker.postMessage({type:'reset',seed:session.seed,generation:session.generation});updateRunUI();updateDeliveryUI();updateTelemetry();return true;}
 function refreshObjects(){
   if(!session.objects.some(o=>o.id===selected))selected=session.objects[0]?.id??null;
   const list=$('object-list');list.replaceChildren();
@@ -42,7 +42,7 @@ function refreshObjects(){
   $('object-count').textContent=`${session.objects.length} OBJECTS`;
   const o=session.objects.find(o=>o.id===selected);$('object-editor').hidden=!o;
   if(o){$('selected-name').textContent=o.name;$('source-enabled').checked=o.enabled;$('intensity').value=o.intensity;$('range').value=o.range;$('intensity-value').textContent=o.intensity.toFixed(2);$('range-value').textContent=`${o.range.toFixed(2)} m`;$('object-x').value=o.x.toFixed(2);$('object-z').value=o.z.toFixed(2);}
-  arena.updateObjects(session.objects,selected);if(!session.pending)session.sense();updateTelemetry();
+  arena.updateObjects(session.objects,selected,session.delivery.snapshot(session.objects));if(!session.pending)session.sense();updateDeliveryUI();updateTelemetry();
 }
 function edit(change){const o=session.objects.find(o=>o.id===selected);if(!o)return;Object.assign(o,change);session.record('edit-object');refreshObjects();}
 function updateTelemetry(){
@@ -56,11 +56,23 @@ function updateTelemetry(){
   $('distance').textContent=distances.length?`${Math.min(...distances.map(d=>d.distance)).toFixed(2)} m`:'No active sources';$('distance').title=distances.map(d=>`${d.name}: ${d.distance.toFixed(2)} m`).join('\n');
   $('active').textContent=brainView?brainView.state().active.toLocaleString():'—';
 }
+const deliveryStage=phase=>phase==='approachCargo'?'cargo':['alignPickup','lowerPickup','grip','lift'].includes(phase)?'pickup':phase==='approachBox'?'box':['alignDropoff','lowerDropoff','release','retract','complete'].includes(phase)?'placement':null;
+function updateDeliveryUI(){
+  const d=session.delivery.snapshot(session.objects),cargo=session.objects.find(o=>o.id===selected);
+  $('delivery-cargo').textContent=cargo?.kind==='post'?'Select cargo':cargo?.name??'No cargo';$('delivery-status').textContent=d.label;
+  $('delivery-note').textContent=d.failure?`The neural ${d.failure} approach did not enter the assistance zone within 120 simulation seconds.`:d.phase==='complete'?'Cargo was released inside the box. Select cargo to start another mission.':d.assisted?'Programmed assistance has flight authority for precise handling.':d.neural?'The fixed fly-brain model has flight authority and follows the active artificial scent cue.':'Select a banana, apple, or block. The active mission cue temporarily replaces other scent input.';
+  const activeStage=deliveryStage(d.phase);for(const el of document.querySelectorAll('[data-delivery-stage]')){const stages=['cargo','pickup','box','placement'],i=stages.indexOf(el.dataset.deliveryStage),a=stages.indexOf(activeStage);el.classList.toggle('active',i===a);el.classList.toggle('done',(a>=0&&i<a)||d.phase==='complete');}
+  const locked=d.active;$('delivery-start').disabled=!session.ready||odorMode||session.vision.hold||locked||!cargo||cargo.kind==='post';$('delivery-cancel').disabled=!locked;$('delivery-x').disabled=locked;$('delivery-z').disabled=locked;
+  for(const el of document.querySelectorAll('[data-add],#object-x,#object-z,#delete-object'))el.disabled=locked;
+}
 function downloadJson(name,data){const url=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'}));const a=document.createElement('a');a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);}
-function sceneData(){return {version:1,seed:Number($('seed').value),objects:structuredClone(session.objects),vision:{...session.vision},environment:arena.state().environment.selection};}
-function loadScene(value){const scene=validateScene(value);if(scene.environment!==undefined)selectEnvironment(scene.environment);session.objects=scene.objects;session.vision=scene.vision??defaultVision();$('seed').value=scene.seed;selected=scene.objects[0]?.id??null;reset();refreshObjects();$('notice').textContent='Scene loaded. Drone and neural state reset.';}
+function sceneData(){return {version:1,seed:Number($('seed').value),objects:structuredClone(session.objects),vision:{...session.vision},delivery:{box:{...session.delivery.config.box}},environment:arena.state().environment.selection};}
+function loadScene(value){const scene=validateScene(value);if(scene.environment!==undefined)selectEnvironment(scene.environment);session.objects=scene.objects;session.vision=scene.vision??defaultVision();session.delivery.configure(scene.delivery);$('delivery-x').value=session.delivery.config.box.x;$('delivery-z').value=session.delivery.config.box.z;$('seed').value=scene.seed;selected=scene.objects[0]?.id??null;reset();refreshObjects();$('notice').textContent='Scene loaded. Drone and neural state reset.';}
 $('pause').onclick=()=>{if(session.running)pause();else{session.running=true;nextStep=0;session.record('resume');updateRunUI();}};
 $('reset').onclick=reset;
+$('delivery-start').onclick=()=>{try{if(session.vision.hold)throw Error('Turn off stationary visual hold before starting a delivery.');session.delivery.configure({box:{x:Number($('delivery-x').value),z:Number($('delivery-z').value)}});session.delivery.start(selected,session.objects);session.record('delivery-start');session.sense();refreshObjects();updateRunUI();$('notice').textContent='Delivery started. The selected cargo is the only active navigation cue.';}catch(error){$('notice').textContent=error.message;}};
+$('delivery-cancel').onclick=()=>{session.delivery.cancel();session.record('delivery-cancel');session.command={forward:0,turn:0};session.sense();refreshObjects();updateRunUI();$('notice').textContent='Delivery cancelled. Scene scent settings are active again.';};
+for(const axis of ['x','z'])$(`delivery-${axis}`).onchange=e=>{const v=Number(e.target.value);if(!Number.isFinite(v)||v<-2.65||v>2.65){e.target.value=session.delivery.config.box[axis];$('notice').textContent='Delivery box coordinates must stay between −2.65 and 2.65 m.';return;}session.delivery.config.box[axis]=v;arena.updateObjects(session.objects,selected,session.delivery.snapshot(session.objects));};
 $('connected').onchange=e=>{session.connected=e.target.checked;if(!session.connected)session.command={forward:0,turn:0};session.record('connection');updateTelemetry();};
 $('cut').onchange=e=>{session.cut=e.target.checked;reset();session.record('synaptic-transmission');};
 $('heat').onclick=()=>{$('heat').setAttribute('aria-pressed',String(arena.toggleHeat()));};
@@ -97,9 +109,9 @@ function animate(now){
   if(!pauseRequested && now>=nextStep){const request=session.request();if(request){worker.postMessage(request);nextStep=now+100;}}
   const alpha=session.running?clamp((now-lastCommit)/100,0,1):1;
   const p={...session.pose};for(const key of ['x','y','z','yaw','vx','vz','turn','time'])p[key]=previous[key]+(session.pose[key]-previous[key])*alpha;
-  arena.render(p,p.time,{command:session.activity?.command,connected:session.connected,hold:session.vision.hold,odor:odorMode,stimulus:session.stimulus});brainView?.render();
+  arena.render(p,p.time,{command:session.activity?.command,connected:session.connected,hold:session.vision.hold,odor:odorMode,stimulus:session.stimulus},session.delivery.snapshot(session.objects));brainView?.render();
   if(!pilotCaption.hidden)pilotCaption.textContent=`Illustrative pilot · left: speed / right: steering · ${odorMode||session.vision.hold?'hover hold':session.connected?'controls engaged':'clutch disengaged'}`;
 }
 requestAnimationFrame(animate);
 // Read-only browser diagnostics; controls remain ordinary UI events.
-window.flyFlight={state:()=>({ready:session.ready,running:session.running,pending:session.pending,generation:session.generation,pose:{...session.pose},command:{...session.command},connected:session.connected,cut:session.cut,seed:session.seed,objects:structuredClone(session.objects),samples:session.samples.length,brain:brainView?.state(),arena:arena.state(),stimulus:{...session.stimulus},vision:{...session.vision},visualResponse:session.activity?.visualResponse,avoidance:session.activity?.avoidance,retina:session.retina?{left:session.retina.left,right:session.retina.right,drive:session.retina.drive}:null,clearance:session.clearance,overlap:session.overlap,odor:odorPanel?.state()??null})};
+window.flyFlight={state:()=>({ready:session.ready,running:session.running,pending:session.pending,generation:session.generation,pose:{...session.pose},command:{...session.command},connected:session.connected,cut:session.cut,seed:session.seed,objects:structuredClone(session.objects),samples:session.samples.length,brain:brainView?.state(),arena:arena.state(),stimulus:{...session.stimulus},vision:{...session.vision},delivery:session.delivery.snapshot(session.objects),visualResponse:session.activity?.visualResponse,avoidance:session.activity?.avoidance,retina:session.retina?{left:session.retina.left,right:session.retina.right,drive:session.retina.drive}:null,clearance:session.clearance,overlap:session.overlap,odor:odorPanel?.state()??null})};

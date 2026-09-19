@@ -1,4 +1,5 @@
 import {validateVision} from './vision-core.js';
+import {validateDelivery} from './delivery-core.js';
 export const STEP = 0.1;
 export const clamp = (x, lo, hi) => Math.max(lo, Math.min(hi, x));
 export const initialPose = () => ({x:0,z:0,y:.65,yaw:0,vx:0,vz:0,turn:0,time:0,distance:0});
@@ -45,5 +46,5 @@ export function validateScene(value) {
     for(const [key,lo,hi]of [['x',-3,3],['z',-3,3],['intensity',0,2],['range',.25,4]])if(!Number.isFinite(o[key])||o[key]<lo||o[key]>hi)throw Error(`Invalid object ${key}.`);
     seen.add(o.id);return {id:o.id,kind:o.kind,name:o.name,x:o.x,z:o.z,intensity:o.intensity,range:o.range,enabled:o.enabled};
   });
-  return {version:1,seed:value.seed,objects,...(value.environment!==undefined?{environment:value.environment}:{}),...(value.vision!==undefined?{vision:validateVision(value.vision)}:{})};
+  return {version:1,seed:value.seed,objects,...(value.environment!==undefined?{environment:value.environment}:{}),...(value.vision!==undefined?{vision:validateVision(value.vision)}:{}),...(value.delivery!==undefined?{delivery:validateDelivery(value.delivery)}:{})};
 }

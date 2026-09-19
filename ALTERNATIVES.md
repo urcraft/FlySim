@@ -6,6 +6,8 @@ The first version isolates a simple question: can a fixed connectome-derived mod
 
 **Visual update:** a controlled two-field post-silhouette encoder and stationary assay are implemented in [VISION_EXPERIMENT.md](VISION_EXPERIMENT.md). An optional downstream avoidance readout now slows and turns around posts, with retained approach failures and unnecessary responses to side posts. Visual target recognition and validated retinotopic/looming circuits remain deferred.
 
+**Cargo update:** assisted cargo delivery is implemented in [DELIVERY_EXPERIMENT.md](DELIVERY_EXPERIMENT.md). Neural activity controls the two scent-navigation legs; an explicitly labeled conventional controller performs alignment, winching, gripping, and placement. Neural manipulation, general contact physics, and reliable long-range delivery remain deferred.
+
 These options are deferred, not ruled out. They should be evaluated against the current connected/disconnected and synapse-ablation baselines. Supporting literature, repository findings, and proposed protocols are preserved in [RESEARCH.md](RESEARCH.md).
 
 | Alternative | Why we deferred it | What would justify revisiting it / first experiment |
@@ -26,7 +28,7 @@ These options are deferred, not ruled out. They should be evaluated against the 
 - **Browser versus backend:** keep the current full supplied graph in a worker. Revisit native/WASM/server computation only when measured throughput or memory prevents the desired experiment. Record model changes separately from runtime changes.
 - **No hidden target follower:** do not add target coordinates to the speed/turn decoder to improve a demo. If a conventional target-following baseline is added, expose it as a separate, labeled mode.
 - **No automatic “learned” claim:** a successful approach with fixed weights is control behavior. An engineered readout, trained readout, and biologically motivated plasticity mechanism are distinct claims.
-- **No automatic source collection:** hovering over, collecting, and respawning sources may be useful tasks later. Define capture conditions and who issues braking commands before adding them.
+- **No implicit source collection:** the cargo experiment defines capture zones and visibly hands braking/manipulation to assistance. Ordinary navigation still has no automatic collection, terminal braking, or respawning.
 - **No silent boundary steering:** the current floor has no invisible steering force. Add collisions or a boundary controller only with an explicit indication of which controller is acting.
 
 This document records design options and proposed tests, not commitments or a ranked research roadmap.

@@ -208,6 +208,10 @@ To audit a future demo, trace the sensory input, information available to the de
 
 The initial cockpit was superseded by a tapered, banded fly with faceted eyes, bristles and veined wings, seated in a shallow cockpit integrated into the hull. See [latest preview](validation/pilot-redesign-close.png) and [handoff design feedback](HANDOFF.md).
 
+## Implemented assisted cargo task
+
+The delivery task in [DELIVERY_EXPERIMENT.md](DELIVERY_EXPERIMENT.md) implements a two-leg scent protocol around a conventional pickup/placement controller. It is engineering evidence that the existing navigation loop can be composed with explicit task assistance, not evidence for neural gripping, goal representation, odor recognition, or route planning. The initial browser trial validates the complete state sequence at nearby coordinates. Broader layouts and neural approach success rates remain unevaluated.
+
 ## Deferred engineering directions and revisit criteria
 
 The full decision table is in [ALTERNATIVES.md](ALTERNATIVES.md). The research questions behind it remain:

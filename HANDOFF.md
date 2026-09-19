@@ -1,6 +1,12 @@
 # Resume FlySim
 
-Updated 2026-09-18. Read [AGENTS.md](AGENTS.md) for project constraints and commit policy, then this note for session context.
+Updated 2026-09-19. Read [AGENTS.md](AGENTS.md) for project constraints and commit policy, then this note for session context.
+
+## Assisted cargo delivery
+
+The current stage adds a polished underside winch, animated three-finger claw, simplified swinging load, translucent active-scent dome, and open glass delivery box. A mission uses neural scent navigation to approach the selected cargo, visibly hands control to programmed pickup assistance, switches the same artificial scent cue to the box, resumes neural travel, and hands off again for placement. It never presents the assistance as fly-brain manipulation. See [DELIVERY_EXPERIMENT.md](DELIVERY_EXPERIMENT.md).
+
+Validation passes: 22 repository tests, 36 navigation browser checks, 14 environment browser checks, 10 dedicated delivery browser checks, narrow/desktop visual inspection, and production build. Retained evidence is linked from [VALIDATION.md](VALIDATION.md). Broader navigation success across seeds and long layouts remains untested.
 
 ## UI cleanup
 

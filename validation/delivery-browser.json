@@ -1,0 +1,175 @@
+{
+  "checks": [
+    "mission starts with cargo as sole cue",
+    "active cue dome renders",
+    "assistance takes authority inside cargo capture zone",
+    "secured cargo switches cue to box",
+    "cargo cable retracts for travel",
+    "cargo is released inside the box",
+    "claw retracts after placement",
+    "mission reports completion",
+    "delivery controls fit narrow layout",
+    "delivery sequence has no uncaught browser errors"
+  ],
+  "errors": [],
+  "state": {
+    "ready": true,
+    "running": true,
+    "pending": true,
+    "generation": 1,
+    "pose": {
+      "x": 0.2856380601464609,
+      "z": 0.088142411664359,
+      "y": 0.65,
+      "yaw": -0.6913096718457736,
+      "vx": 2.0410206720730704e-7,
+      "vz": 1.2807512794735606e-7,
+      "turn": -2.0083613205777804e-7,
+      "time": 11.399999999999975,
+      "distance": 0.3046852911278763
+    },
+    "command": {
+      "forward": 0,
+      "turn": 0
+    },
+    "connected": true,
+    "cut": false,
+    "seed": 23,
+    "objects": [
+      {
+        "id": "banana-1",
+        "kind": "banana",
+        "name": "Banana 01",
+        "x": 0.3,
+        "z": 0.1,
+        "intensity": 1,
+        "range": 1.25,
+        "enabled": true
+      },
+      {
+        "id": "block-1",
+        "kind": "block",
+        "name": "Block 01",
+        "x": -1.1,
+        "z": 0.7,
+        "intensity": 0,
+        "range": 1.25,
+        "enabled": false
+      }
+    ],
+    "samples": 114,
+    "brain": {
+      "neurons": 139255,
+      "active": 40157,
+      "frames": 183,
+      "sequence": 119,
+      "cut": 2,
+      "meshVertices": 48995
+    },
+    "arena": {
+      "objects": 2,
+      "realisticBanana": true,
+      "heatVisible": false,
+      "follow": false,
+      "pilotView": true,
+      "cockpitInset": true,
+      "delivery": {
+        "box": [
+          0.3,
+          0,
+          0.1
+        ],
+        "domeVisible": false,
+        "claw": [
+          0.28563805080024324,
+          0.4282500000000004,
+          0.08814240688617525
+        ],
+        "cableLength": 0.08
+      },
+      "camera": {
+        "position": [
+          -0.9642725854180119,
+          1.3,
+          -0.3621057178204876
+        ],
+        "target": [
+          0.5013533358589113,
+          0.77,
+          0.26665549192544674
+        ]
+      },
+      "pilot": {
+        "forward": 0.9961984961832939,
+        "turn": -0.037996736356108,
+        "engaged": true,
+        "contactError": 6.938893903907228e-18
+      },
+      "environment": {
+        "selection": "herning",
+        "status": "ready",
+        "error": null,
+        "ceiling": true,
+        "visible": true,
+        "offset": [
+          -0.4,
+          0,
+          -0.7
+        ]
+      }
+    },
+    "stimulus": {
+      "olfactory_left": 0.468507343653868,
+      "olfactory_right": 0.4674428227364357,
+      "visual_left": 0.29250000000000004,
+      "visual_right": 0.29250000000000004,
+      "mechanosensory_left": 0,
+      "mechanosensory_right": 0
+    },
+    "vision": {
+      "mode": "constant",
+      "avoidance": false,
+      "hold": false
+    },
+    "delivery": {
+      "phase": "complete",
+      "label": "Delivery complete",
+      "active": false,
+      "neural": false,
+      "assisted": false,
+      "cargoId": "banana-1",
+      "held": false,
+      "cableLength": 0.08,
+      "grip": 0,
+      "swing": {
+        "x": 0,
+        "z": 0
+      },
+      "box": {
+        "x": 0.3,
+        "z": 0.1
+      },
+      "cue": null,
+      "failure": null
+    },
+    "visualResponse": {
+      "left": 0.18358208955223881,
+      "right": 0.16
+    },
+    "avoidance": {
+      "enabled": false,
+      "risk": 1,
+      "left": 0.18069357232347638,
+      "right": 0.1681119504488167,
+      "direction": 0,
+      "baseCommand": {
+        "forward": 0.23908763908399053,
+        "turn": -0.0265977154492756
+      }
+    },
+    "retina": null,
+    "clearance": null,
+    "overlap": false,
+    "odor": null
+  }
+}

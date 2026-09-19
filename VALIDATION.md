@@ -1,5 +1,11 @@
 # Validation results
 
+## Assisted cargo delivery — 2026-09-19
+
+The cargo stage adds 4 focused unit checks (22 total repository tests) and a 10-check end-to-end browser run. The browser run verifies the cargo-only cue, assistance takeover, grip/lift, box cue switch, placement, release, retraction, completion status, lack of uncaught errors, and 390 px layout. The existing 36 navigation browser checks and 14 environment checks also pass. All ran against the development server with installed Chrome; `npm run build` passed with the existing chunk-size advisory.
+
+Retained evidence: [browser result](validation/delivery-browser.json), [carrying view](validation/delivery-carrying.png), [placement view](validation/delivery-placement.png), [desktop completion](validation/delivery-desktop.png), and [narrow completion](validation/delivery-mobile.png). The tested cargo and box were deliberately nearby; these checks validate orchestration and rendering rather than long-range neural navigation reliability.
+
 ## Persistent cockpit and banana asset (2026-09-18)
 
 Building overview and its special camera state are removed. The scissored cockpit feed now renders in orbit, follow, and pilot views. Banana objects display the locally bundled `bananas_b` node from Alexander Shulha's CC0 Poly Haven model; object behavior and scent encoding are unchanged. The 2,475,492-byte GLB and its SHA-256 are recorded in [asset provenance](public/models/banana/SOURCE.md).
