@@ -1,4 +1,6 @@
-# Fly / Flight
+# Fly by Neuron
+
+[Launch the simulator](https://urcraft.github.io/fly-by-neuron/)
 
 A browser-only scent-navigation experiment: a FlyWire-derived connectome supplies the forward-speed and turning commands for a hovering drone in Three.js. A conventional controller holds altitude. Neural weights are fixed; this app does not train a fly to fly a drone.
 

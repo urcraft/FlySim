@@ -1,4 +1,4 @@
-name: Publish FlySim
+name: Publish Fly by Neuron
 on:
   push:
     branches: [master]
@@ -26,7 +26,7 @@ jobs:
           node-version: 24
           cache: npm
       - run: npm ci
-      - run: npm run build -- --base=/FlySim/
+      - run: npm run build -- --base=/${{ github.event.repository.name }}/
       - name: Include licenses and provenance
         run: |
           node scripts/package-site.mjs
